@@ -1,0 +1,305 @@
+/* ==========================================================================
+   Reset + temel
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+*:not(dialog) {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Kaydırma çubuğu gizli: intro ve bölüm geçişinde sayfa kilitlenince
+     çubuk kaybolup geri gelmez, içerik yana kaymaz. Kaydırma aynen çalışır. */
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--f-sans);
+  font-size: var(--fs-body);
+  font-weight: 400;
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+/* Yandan giren öğeler (Herbarium satırları, makara) mobilde sayfayı genişletmesin */
+main {
+  overflow-x: clip;
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+p {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 400;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+/* Zemin rengi #root'ta da olmalı: gren katmanı (overlay) yalnızca
+   kendi karışım grubundaki piksellerle karışır. */
+#root {
+  isolation: isolate;
+  background: var(--c-bg);
+}
+
+::selection {
+  background: var(--c-accent);
+  color: var(--c-bg);
+}
+
+:focus-visible {
+  outline: 1px solid var(--c-accent);
+  outline-offset: 4px;
+}
+
+/* ==========================================================================
+   Tipografi sınıfları
+   ========================================================================== */
+
+.t-display,
+.t-h1,
+.t-h2 {
+  font-family: var(--f-sans);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.t-h3 {
+  font-family: var(--f-sans);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* İtalik vurgu: tek serif an — büyük harfli Outfit'in içinde insan eli */
+em {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.06em;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--c-em);
+}
+
+.t-display { font-size: var(--fs-display); line-height: var(--lh-tight); }
+.t-h1 { font-size: var(--fs-h1); line-height: var(--lh-tight); }
+.t-h2 { font-size: var(--fs-h2); line-height: var(--lh-snug); }
+.t-h3 { font-size: var(--fs-h3); line-height: var(--lh-snug); }
+
+.t-lead {
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+}
+
+.t-mono {
+  font-family: var(--f-sans);
+  font-size: var(--fs-mono);
+  font-weight: 500;
+  letter-spacing: var(--tr-mono);
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.t-italic { font-style: italic; }
+.t-muted { color: var(--c-muted); }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Bileşen: Interactive Link
+   Altı çizgisiz sade metin; hover'da soldan sağa ince çizgi çekilir.
+   ========================================================================== */
+
+.link {
+  position: relative;
+  display: inline-block;
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -4px;
+  height: 1px;
+  background: var(--c-accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--d-s) var(--ease-fern);
+}
+
+.link:hover::after,
+.link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* ==========================================================================
+   Bileşen: Buton — ince kenarlık, hover'da alttan dolar
+   ========================================================================== */
+
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 22px;
+  overflow: hidden;
+  border: 1px solid var(--c-accent);
+  color: var(--c-accent);
+  font-family: var(--f-sans);
+  font-weight: 500;
+  font-size: var(--fs-btn);
+  letter-spacing: var(--tr-mono);
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  transition: color var(--d-s) var(--ease-fern);
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--c-accent);
+  transform: scaleY(0);
+  transform-origin: center bottom;
+  transition: transform var(--d-s) var(--ease-fern);
+}
+
+.btn:hover,
+.btn:focus-visible {
+  color: var(--c-bg);
+}
+
+.btn:hover::before,
+.btn:focus-visible::before {
+  transform: scaleY(1);
+}
+
+.btn__icon {
+  width: 8px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* ==========================================================================
+   Animasyon yardımcıları
+   ========================================================================== */
+
+/* JS onSplit sonrası görünür yapar — FOUC olmasın */
+[data-reveal] {
+  visibility: hidden;
+}
+
+/* SplitText maskeleri: italik ve inen harfler kırpılmasın */
+.split-line-mask {
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  padding-right: 0.08em;
+  margin-right: -0.08em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    visibility: visible;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   Film greni — tüm sitenin en üst katmanı (overlay)
+   ========================================================================== */
+
+.grain {
+  position: fixed;
+  inset: -50%;
+  z-index: var(--z-grain);
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain 0.9s steps(6) infinite;
+}
+
+@keyframes grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-3%, 2%); }
+  40% { transform: translate(2%, -4%); }
+  60% { transform: translate(-4%, -1%); }
+  80% { transform: translate(3%, 3%); }
+  100% { transform: translate(0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain { animation: none; }
+}

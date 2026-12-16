@@ -1,0 +1,222 @@
+/* ==========================================================================
+   Sözlük — mobile-first
+   Sol yarı: bitki (English) · sağ yarı: uzaklık (Deutsch)
+   ========================================================================== */
+
+.lex,
+.lex__scenes,
+.lex__rows {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+}
+
+.lex {
+  row-gap: var(--sp-4);
+}
+
+.lex__scene {
+  position: relative;
+  height: 58vw;
+}
+
+.lex__scene--plant,
+.lex__cell--en {
+  grid-column: 1 / 3;
+}
+
+.lex__scene--far,
+.lex__cell--de {
+  grid-column: 3 / 5;
+}
+
+/* ---- Kelime ------------------------------------------------------------- */
+.lex__word {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  overflow: hidden;
+  padding: 0.12em 0.08em 0.04em 0;
+  font-size: var(--word);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 0.9;
+}
+
+.lex {
+  --word: clamp(3.25rem, 1.8rem + 6vw, 10rem);
+}
+
+.lex__word > span {
+  display: block;
+}
+
+.lex__word--de,
+.lex__echo {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--c-em);
+}
+
+.lex__word--de {
+  font-size: calc(var(--word) * 1.12);
+  line-height: 0.86;
+}
+
+/* ---- Bitki --------------------------------------------------------------- */
+.lex__fern {
+  position: absolute;
+  right: -6%;
+  bottom: 0;
+  height: 100%;
+  overflow: visible;
+  color: var(--c-accent);
+  rotate: 14deg;
+  transform-origin: 45% 100%;
+}
+
+.lex__stem,
+.lex__rib {
+  fill: none;
+  stroke: currentColor;
+}
+
+.lex__stem {
+  stroke-width: 0.007;
+  stroke-dasharray: 1;
+}
+
+.lex__rib {
+  stroke-width: 0.0022;
+}
+
+.lex__pinna > path:first-child {
+  fill: currentColor;
+}
+
+/* ---- Uzaklık: yankılar bir kaçış noktasına doğru küçülür ------------------
+   --s: yankının son boyu (1 = kelimenin kendisi) · --m: gidilen yol */
+.lex__far {
+  --far: 1;
+  position: absolute;
+  inset: 0;
+}
+
+.lex__echo {
+  --m: calc((1 - var(--s)) * var(--far));
+  position: absolute;
+  bottom: 0.04em;
+  left: 0;
+  font-size: calc(var(--word) * 1.12);
+  letter-spacing: -0.03em;
+  line-height: 0.86;
+  opacity: calc((var(--s) * 0.8 + 0.12) * min(1, var(--far) * 6));
+  transform-origin: 0 100%;
+  transform: translate(calc(var(--m) * var(--vx)), calc(var(--m) * var(--vy))) scale(calc(1 - var(--m)));
+}
+
+.lex {
+  --vx: 38vw;
+  --vy: -58vw;
+}
+
+/* ---- Satırlar ------------------------------------------------------------ */
+.lex__rows {
+  row-gap: 0;
+}
+
+.lex__rule {
+  grid-column: 1 / -1;
+  height: 1px;
+  background: var(--c-line-strong);
+  transform-origin: left center;
+}
+
+.lex__label {
+  grid-column: 1 / -1;
+  padding-top: var(--sp-2);
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 1.125rem;
+  color: var(--c-muted);
+}
+
+.lex__cell {
+  padding: var(--sp-1) 0 var(--sp-3);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+
+.lex__cell.is-big {
+  font-size: clamp(1.625rem, 1.2rem + 1.7vw, 3.25rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.lex__cell--de.is-big {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 3.625rem);
+  line-height: 1;
+  color: var(--c-em);
+}
+
+.lex__cell i {
+  font-family: var(--f-serif);
+  font-size: 1.14em;
+  color: var(--c-em);
+}
+
+/* ---- Tablet ----------------------------------------------------------- */
+@media (width >= 768px) {
+  .lex {
+    --vx: 34vw;
+    --vy: -36vw;
+    row-gap: var(--sp-6);
+  }
+
+  .lex__scene { height: 38vw; }
+  .lex__scene--plant { grid-column: 1 / 5; }
+  .lex__scene--far { grid-column: 5 / -1; }
+  .lex__fern { right: 0; }
+
+  .lex__label {
+    grid-column: 1 / 3;
+    padding-block: var(--sp-3);
+    font-size: 1.375rem;
+    line-height: 1.2;
+  }
+
+  .lex__cell {
+    align-self: baseline;
+    padding-block: var(--sp-3);
+  }
+
+  .lex__cell--en { grid-column: 3 / 6; }
+  .lex__cell--de { grid-column: 6 / -1; }
+}
+
+/* ---- Masaüstü: etiket 2 sütun, iki anlam 5 + 5 ------------------------- */
+@media (width >= 1280px) {
+  .lex {
+    --vx: 37vw;
+    --vy: -26vw;
+    row-gap: var(--sp-8);
+  }
+
+  .lex__scene { height: clamp(22rem, 27vw, 36rem); }
+  .lex__scene--plant,
+  .lex__cell--en { grid-column: 3 / 8; }
+  .lex__scene--far,
+  .lex__cell--de { grid-column: 8 / -1; }
+  .lex__label { grid-column: 1 / 3; font-size: clamp(1.5rem, 1.6vw, 2rem); }
+  .lex__fern { right: 4%; }
+
+  .lex__cell {
+    max-width: 30ch;
+    font-size: var(--fs-lead);
+  }
+
+  .lex__cell.is-big { max-width: none; }
+}

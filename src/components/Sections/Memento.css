@@ -1,0 +1,167 @@
+/* ==========================================================================
+   Memento — dağılan kartlar (mobile-first)
+   ========================================================================== */
+
+.memento {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.memento__line {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(86vw, 40rem);
+  translate: -50% -50%;
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: clamp(1.625rem, 1rem + 2.8vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  text-align: center;
+}
+
+.memento__word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.memento__word > span {
+  display: block;
+}
+
+.memo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(96px, 26vw, 140px);
+  will-change: transform;
+}
+
+/* Şipşak fotoğraf: geniş alt kenar, elle yazılmış not */
+.memo__card {
+  padding: 6px 6px 10px;
+  background: #ece7da;
+  color: var(--c-ink);
+  box-shadow: 0 1px 2px rgb(14 17 17 / 0.2), 0 14px 28px -10px rgb(14 17 17 / 0.4);
+  transition:
+    rotate var(--d-s) var(--ease-out),
+    translate var(--d-s) var(--ease-out);
+}
+
+.memo__frame {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Yer tutucu kartın içine sığsın */
+.memo__frame .media__label {
+  left: 10px;
+  right: 8px;
+  bottom: 8px;
+  color: var(--c-paper);
+  font-size: 0.5rem;
+}
+
+.memo__frame .media__label .media__kind {
+  color: var(--c-fern-light);
+}
+
+.memo__frame .media__label .t-muted,
+.memo__frame .media__corner {
+  display: none;
+}
+
+.memo__dark {
+  position: absolute;
+  inset: 0;
+  background: #0a0c0b;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.memo__label {
+  display: grid;
+  gap: 3px;
+  min-height: 2.9rem;
+  align-content: start;
+  padding: 7px 2px 0;
+}
+
+.memo__name {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 0.875rem;
+  line-height: 1.05;
+}
+
+.memo__no {
+  display: none;
+  color: #63543f;
+  font-size: 0.5rem;
+  letter-spacing: 0.06em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .memo__card {
+    will-change: translate, rotate;
+  }
+
+  /* Sıra (z-index) hiç değişmez: kart olduğu katmanda yumuşakça hareket eder */
+  .memo:hover .memo__card {
+    rotate: 2deg;
+    translate: 0 -10px;
+  }
+
+  .is-deck .memo:hover .memo__card {
+    rotate: 3deg;
+    translate: var(--hx) var(--hy);
+  }
+
+  .is-moving .memo {
+    pointer-events: none;
+  }
+}
+
+@media (width >= 768px) {
+  .memo {
+    width: clamp(140px, min(13vw, 22svh), 210px);
+  }
+
+  .memo__card {
+    padding: 8px 8px 12px;
+  }
+
+  .memo__name {
+    font-size: 1.0625rem;
+  }
+
+  .memo__no {
+    display: block;
+  }
+}
+
+/* Hareket azaltma: deste yok, kartlar düz ızgara */
+@media (prefers-reduced-motion: reduce) {
+  .memento {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-3);
+    height: auto;
+    padding: var(--sp-6) var(--margin);
+  }
+
+  .memento__line,
+  .memo {
+    position: static;
+    translate: none;
+  }
+
+  .memento__line {
+    width: 100%;
+  }
+}

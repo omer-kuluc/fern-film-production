@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Klaket — mobile-first
+   ========================================================================== */
+
+.slate {
+  --stripe: 18px;
+  /* Klaket her bölüm tonunda siyah kalır */
+  --c-text: var(--c-paper);
+  --c-muted: var(--c-moss-light);
+  --c-detail: #8f7e6a;
+  --c-line: rgb(199 194 179 / 0.14);
+  --c-line-strong: rgb(199 194 179 / 0.34);
+  position: relative;
+  color: var(--c-paper);
+}
+
+/* ---- Çubuklar ----------------------------------------------------------- */
+.slate__clap {
+  position: relative;
+  height: calc(var(--stripe) * 2 + 3px);
+}
+
+.slate__stick,
+.slate__bar {
+  position: absolute;
+  inset-inline: 0;
+  height: var(--stripe);
+  border: 1px solid var(--c-paper);
+  background: repeating-linear-gradient(
+    -58deg,
+    var(--c-paper) 0 var(--stripe),
+    var(--c-ink) var(--stripe) calc(var(--stripe) * 2)
+  );
+}
+
+.slate__bar {
+  bottom: 0;
+  background: repeating-linear-gradient(
+    58deg,
+    var(--c-paper) 0 var(--stripe),
+    var(--c-ink) var(--stripe) calc(var(--stripe) * 2)
+  );
+}
+
+/* Üst çubuk sol alt köşesindeki menteşeden döner */
+.slate__stick {
+  bottom: calc(var(--stripe) + 3px);
+  transform-origin: 0 100%;
+  transition: transform var(--d-xs) var(--ease-out);
+}
+
+/* Menteşe */
+.slate__clap::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  bottom: calc(var(--stripe) - 3px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c-umber);
+  box-shadow: 0 0 0 2px var(--c-ink);
+}
+
+/* ---- Yazı yüzeyi --------------------------------------------------------- */
+.slate__body {
+  border: 1px solid var(--c-line-strong);
+  border-top: 0;
+  background: var(--c-ink);
+}
+
+.slate__fields {
+  display: flex;
+  border-bottom: 1px solid var(--c-line-strong);
+}
+
+.slate__field {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  border-left: 1px solid var(--c-line-strong);
+}
+
+.slate__field:first-child {
+  border-left: 0;
+}
+
+.slate__field dt {
+  color: var(--c-detail);
+  font-size: 0.5625rem;
+}
+
+.slate__field dd {
+  font-size: 0.8125rem;
+  letter-spacing: 0.06em;
+}
+
+.slate__main {
+  padding: var(--sp-2) 12px var(--sp-3);
+}
+
+/* Elle yazılmış gibi: italik serif, soldan sağa açılır (JS clip-path) */
+.slate__hand {
+  display: block;
+  font-family: var(--f-serif);
+  font-style: italic;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  /* inen harfler kırpılmasın */
+  padding-bottom: 0.14em;
+}
+
+/* ---- Tablet ve üstü ----------------------------------------------------- */
+@media (width >= 768px) {
+  .slate {
+    --stripe: 20px;
+  }
+}

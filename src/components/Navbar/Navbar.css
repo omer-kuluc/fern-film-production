@@ -1,0 +1,319 @@
+/* ==========================================================================
+   Navbar — mobile-first
+   Mobil:    [logo ···············] [menu]
+   Tablet:   [logo] ······ [work journey process archive contact]   (16px)
+   Masaüstü: [logo] ······ [01 work 02 journey … 05 contact]        (20px)
+   ========================================================================== */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-nav);
+  height: var(--nav-h);
+  transition:
+    background-color var(--d-s) var(--ease-fern),
+    backdrop-filter var(--d-s) var(--ease-fern);
+}
+
+.nav::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--c-line);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--d-m) var(--ease-fern);
+}
+
+.nav.is-scrolled {
+  background-color: color-mix(in srgb, var(--c-bg) 76%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.nav.is-scrolled::after {
+  transform: scaleX(1);
+}
+
+.nav.is-open {
+  background-color: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.nav.is-open::after {
+  transform: scaleX(0);
+}
+
+.nav__inner {
+  height: 100%;
+  align-items: center;
+}
+
+/* ---- Logo ------------------------------------------------------------- */
+.nav__brand {
+  grid-column: 1 / 3;
+  justify-self: start;
+  display: inline-flex;
+  padding-block: var(--sp-1);
+}
+
+/* ---- Linkler (tablet ve üstü) ------------------------------------------ */
+.nav__links {
+  display: none;
+}
+
+.nav__links ul {
+  display: flex;
+  gap: clamp(20px, 2.6vw, 44px);
+}
+
+.nav__link {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding-block: var(--sp-1);
+  font-size: var(--nav-fs);
+}
+
+/* Hover roll: düz Outfit (makine) → italik serif (insan).
+   Animasyon aynı; yalnızca yazı ve satır yüksekliği büyüdü (--roll-h). */
+.roll {
+  position: relative;
+  display: inline-block;
+  height: var(--roll-h);
+  overflow: hidden;
+}
+
+.roll__a,
+.roll__b {
+  display: block;
+  height: var(--roll-h);
+  line-height: var(--roll-h);
+  white-space: nowrap;
+  transition: transform var(--d-s) var(--ease-fern);
+}
+
+.roll__a {
+  font-size: 1em;
+  letter-spacing: 0.04em;
+}
+
+.roll__b {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 1.3em;
+}
+
+.nav__link:hover .roll__a,
+.nav__link:hover .roll__b,
+.nav__link:focus-visible .roll__a,
+.nav__link:focus-visible .roll__b,
+.roll-link:hover .roll__a,
+.roll-link:hover .roll__b,
+.roll-link:focus-visible .roll__a,
+.roll-link:focus-visible .roll__b {
+  transform: translateY(-100%);
+}
+
+/* ---- Menü butonu ------------------------------------------------------ */
+.nav__toggle {
+  grid-column: -3 / -1;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: var(--sp-1);
+}
+
+.nav__toggle-label {
+  position: relative;
+  display: block;
+  height: 16px;
+  overflow: hidden;
+}
+
+.nav__toggle-label > span {
+  display: block;
+  height: 16px;
+  line-height: 16px;
+  transition: transform var(--d-s) var(--ease-fern);
+}
+
+.nav.is-open .nav__toggle-label > span {
+  transform: translateY(-100%);
+}
+
+.nav__toggle-icon {
+  position: relative;
+  width: 22px;
+  height: 10px;
+}
+
+.nav__toggle-icon i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transition:
+    transform var(--d-s) var(--ease-fern),
+    top var(--d-s) var(--ease-fern);
+}
+
+.nav__toggle-icon i:first-child { top: 1px; }
+.nav__toggle-icon i:last-child { top: 8px; }
+
+.nav.is-open .nav__toggle-icon i:first-child {
+  top: 4.5px;
+  transform: rotate(45deg);
+}
+
+.nav.is-open .nav__toggle-icon i:last-child {
+  top: 4.5px;
+  transform: rotate(-45deg);
+}
+
+/* ==========================================================================
+   Mobil menü — iris
+   ========================================================================== */
+
+.menu {
+  --r: 0%;
+  --ox: calc(100% - 40px);
+  --oy: 32px;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  visibility: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--c-bg);
+  clip-path: circle(var(--r) at var(--ox) var(--oy));
+}
+
+.menu__bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+/* Yer tutucu etiketi menü içeriğiyle çakışmasın: sağ üste al */
+.menu__bg .media__label {
+  top: calc(var(--nav-h) + var(--sp-2));
+  bottom: auto;
+  left: auto;
+  right: var(--margin);
+  align-items: flex-end;
+  text-align: right;
+}
+
+.menu__body {
+  position: relative;
+  min-height: 100svh;
+  grid-template-rows: auto 1fr auto;
+  row-gap: var(--sp-6);
+  padding-top: calc(var(--nav-h) + var(--sp-4));
+  padding-bottom: var(--sp-4);
+}
+
+.menu__kicker {
+  grid-column: 1 / -1;
+}
+
+.menu__list {
+  grid-column: 1 / -1;
+  align-self: center;
+}
+
+.menu__item {
+  position: relative;
+}
+
+.menu__link {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  align-items: baseline;
+  padding-block: var(--sp-2);
+}
+
+.menu__time {
+  grid-column: 2;
+  margin-top: 6px;
+}
+
+.menu__no {
+  color: var(--c-accent);
+}
+
+.menu__label {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.menu__label-inner {
+  display: block;
+  font-family: var(--f-sans);
+  font-weight: 500;
+  font-size: clamp(2.75rem, 14vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  transition: transform var(--d-s) var(--ease-fern);
+}
+
+.menu__link:hover .menu__label-inner,
+.menu__link:focus-visible .menu__label-inner {
+  transform: translateX(0.12em);
+}
+
+.menu__rule {
+  display: block;
+  height: 1px;
+  background: var(--c-line);
+  transform-origin: left center;
+}
+
+.menu__foot {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.menu__mail {
+  color: var(--c-accent);
+  justify-self: start;
+}
+
+.menu__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  color: var(--c-muted);
+}
+
+.menu__social a:hover {
+  color: var(--c-text);
+}
+
+/* ---- Tablet: linkler görünür, hamburger gider ------------------------- */
+@media (width >= 768px) {
+  .nav__links {
+    display: block;
+    grid-column: 3 / -1;
+    justify-self: end;
+  }
+
+  .nav__toggle {
+    display: none;
+  }
+}
+
+/* ---- Masaüstü: numaralar da gelir ------------------------------------- */
+@media (width >= 1280px) {}

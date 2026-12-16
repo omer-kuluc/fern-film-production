@@ -1,0 +1,63 @@
+/* ==========================================================================
+   Grid — 4 (mobil) / 8 (tablet) / 12 (masaüstü)
+   Kolon sayısı, gutter ve kenar boşluğu tokens.css'teki breakpoint'lerden gelir.
+   Masaüstü: 12 sütun · 64px kenar · 24px gutter
+   ========================================================================== */
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  column-gap: var(--gutter);
+  width: 100%;
+  max-width: var(--max-w);
+  margin-inline: auto;
+  padding-inline: var(--margin);
+}
+
+.col-full { grid-column: 1 / -1; }
+
+/* İnce yatay çizgi — kurgu ekranı hissi */
+.rule {
+  grid-column: 1 / -1;
+  height: 1px;
+  background: var(--c-line);
+  transform-origin: left center;
+}
+
+/* ==========================================================================
+   Grid overlay — "G" tuşu ile aç/kapa
+   ========================================================================== */
+
+.grid-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  pointer-events: none;
+  align-items: stretch;
+}
+
+.grid-overlay__col {
+  background: rgb(127 161 131 / 0.08);
+  border-inline: 1px solid rgb(127 161 131 / 0.3);
+}
+
+.grid-overlay__col:nth-child(n + 5) { display: none; }
+
+.grid-overlay__badge {
+  position: fixed;
+  left: var(--margin);
+  bottom: var(--sp-2);
+  z-index: var(--z-overlay);
+  padding: 4px 8px;
+  background: var(--c-accent);
+  color: var(--c-bg);
+}
+
+@media (width >= 768px) {
+  .grid-overlay__col:nth-child(n + 5) { display: block; }
+  .grid-overlay__col:nth-child(n + 9) { display: none; }
+}
+
+@media (width >= 1280px) {
+  .grid-overlay__col:nth-child(n + 9) { display: block; }
+}

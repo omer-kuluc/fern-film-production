@@ -1,0 +1,428 @@
+/* ==========================================================================
+   Bölümler — mobile-first
+   Sıra: Manifesto · Work · Journey · Process · Archive · Philosophy · Contact
+   ========================================================================== */
+
+.section {
+  padding-block: var(--section-y);
+}
+
+.section > .grid {
+  row-gap: var(--sp-6);
+}
+
+/* ==========================================================================
+   Ortak: bölüm başlığı
+   ========================================================================== */
+
+.head {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: var(--sp-2);
+}
+
+.head > * {
+  grid-column: 1 / -1;
+}
+
+.head__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px var(--sp-3);
+}
+
+/* Bölüm adı düz ve güçlü, uzantısı italik serif */
+.head__name {
+  font-size: clamp(1.25rem, 1rem + 1vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.head__kicker {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: clamp(1.375rem, 1.05rem + 1.2vw, 2.625rem);
+  line-height: 1.1;
+  color: var(--c-em);
+}
+
+.head__title {
+  margin-top: var(--sp-4);
+}
+
+.head__intro {
+  max-width: 44ch;
+  margin-top: var(--sp-2);
+  color: var(--c-muted);
+  font-size: var(--fs-lead);
+  line-height: 1.4;
+}
+
+/* Parçalı başlık: satırlar sütunlara kaydırılır */
+.head__parts {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  margin-top: var(--sp-4);
+}
+
+.head__part {
+  grid-column: 1 / -1;
+  display: block;
+}
+
+/* Process: makinenin cümlesi sönük, kararınki aydınlık */
+.head--process .head__part--1 {
+  color: color-mix(in srgb, var(--c-text) 46%, var(--c-bg));
+}
+
+/* ==========================================================================
+   Home — Manifesto
+   ========================================================================== */
+
+.manifesto > .grid {
+  row-gap: clamp(var(--sp-8), 4rem + 5vw, 11rem);
+}
+
+.manifesto__statement {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 0.18em;
+}
+
+.manifesto__a,
+.manifesto__b {
+  grid-column: 1 / -1;
+  display: block;
+}
+
+.manifesto__lead {
+  grid-column: 1 / -1;
+  font-size: clamp(1.5rem, 1rem + 1.9vw, 3.375rem);
+  line-height: 1.22;
+}
+
+/* ==========================================================================
+   Work
+   ========================================================================== */
+
+.works > .grid {
+  row-gap: var(--sp-8);
+}
+
+/* ==========================================================================
+   Journey — sarmal film şeridi (çizimi: filmStrip.js)
+   ========================================================================== */
+
+.journey {
+  padding-bottom: 0;
+}
+
+.reel {
+  position: relative;
+  height: 100svh;
+  margin-top: var(--sp-6);
+  overflow: hidden;
+}
+
+/* Üstte ve altta şerit zemine karışır */
+.reel::before,
+.reel::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  height: 16%;
+  pointer-events: none;
+}
+
+.reel::before {
+  top: 0;
+  background: linear-gradient(var(--c-bg), transparent);
+}
+
+.reel::after {
+  bottom: 0;
+  background: linear-gradient(transparent, var(--c-bg));
+}
+
+/* Mobil: şerit üstte, metin altta */
+.reel__film {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 58%;
+}
+
+/* ---- Metin: etkin durak ------------------------------------------------ */
+.reel__list {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 42%;
+  align-content: start;
+}
+
+.reel__entry {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-1);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity var(--d-xs) var(--ease-fern),
+    transform var(--d-xs) var(--ease-fern),
+    visibility 0s var(--d-xs);
+}
+
+.reel__entry.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition:
+    opacity var(--d-s) var(--ease-out) 0.15s,
+    transform var(--d-s) var(--ease-out) 0.15s,
+    visibility 0s;
+}
+
+.reel__year-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.reel__year {
+  display: block;
+  color: var(--c-text);
+  transform: translateY(105%);
+  transition: transform var(--d-xs) var(--ease-fern);
+}
+
+.reel__entry.is-active .reel__year {
+  transform: none;
+  transition: transform var(--d-s) var(--ease-out) 0.15s;
+}
+
+.reel__title {
+  margin-top: var(--sp-1);
+  color: var(--c-accent);
+}
+
+.reel__text {
+  max-width: 36ch;
+  color: var(--c-muted);
+  line-height: 1.5;
+}
+
+/* Hareket azaltma: şerit yok, duraklar düz liste */
+@media (prefers-reduced-motion: reduce) {
+  .reel {
+    height: auto;
+    overflow: visible;
+    padding-bottom: var(--section-y);
+  }
+
+  .reel::before,
+  .reel::after,
+  .reel__film {
+    display: none;
+  }
+
+  .reel__list {
+    position: static;
+    height: auto;
+    row-gap: var(--sp-6);
+  }
+
+  .reel__entry {
+    grid-row: auto;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+
+  .reel__year {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Process — dört sahne, dört klaket
+   ========================================================================== */
+
+.process__steps {
+  grid-column: 1 / -1;
+  margin-top: var(--sp-6);
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: var(--sp-6);
+}
+
+/* Klaketler masaya bırakılmış gibi hafif eğik; üzerine gelince düzelir */
+.step {
+  grid-column: 1 / -1;
+  transition: rotate var(--d-s) var(--ease-out);
+}
+
+.step:nth-child(4n + 1) { rotate: -1.6deg; }
+.step:nth-child(4n + 2) { rotate: 1.2deg; }
+.step:nth-child(4n + 3) { rotate: -0.8deg; }
+.step:nth-child(4n) { rotate: 1.8deg; }
+
+.step__title {
+  font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+}
+
+.step__text {
+  margin-top: var(--sp-1);
+  color: var(--c-muted);
+  font-size: var(--fs-body);
+  line-height: 1.5;
+}
+
+.step__split {
+  display: grid;
+  margin-top: var(--sp-3);
+  font-size: clamp(0.6875rem, 0.56rem + 0.2vw, 0.875rem);
+}
+
+.step__split > div {
+  display: grid;
+  gap: 4px;
+  padding-block: var(--sp-1);
+  border-top: 1px solid var(--c-line);
+}
+
+.process .slate__field {
+  padding: clamp(10px, 0.8vw, 16px) clamp(12px, 1vw, 20px);
+}
+
+.process .slate__main {
+  padding: clamp(16px, 1.4vw, 28px) clamp(12px, 1vw, 20px) var(--sp-4);
+}
+
+.process .slate__field dt {
+  font-size: clamp(0.5625rem, 0.45rem + 0.2vw, 0.75rem);
+}
+
+.process .slate__field dd {
+  font-size: clamp(0.8125rem, 0.68rem + 0.26vw, 1.0625rem);
+}
+
+.step__split dt {
+  color: var(--c-detail);
+}
+
+/* Sembol için ayrılmış alan — semboller sonra gelecek */
+.step__symbol {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 20px;
+  border: 1px dashed var(--c-line-strong);
+  color: var(--c-muted);
+  font-size: 0.4375rem;
+  letter-spacing: 0.08em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .step:hover {
+    rotate: 0deg;
+  }
+
+  /* çubuk aralanır */
+  .step:hover .slate__stick {
+    transform: rotate(-14deg);
+  }
+}
+
+/* ==========================================================================
+   Herbarium — satırlar: Herbarium.css · kartlar: Memento.css
+   ========================================================================== */
+
+.herbarium {
+  padding-bottom: 0;
+}
+
+/* ==========================================================================
+   Tablet — 8 sütun
+   ========================================================================== */
+
+@media (width >= 768px) {
+  .head__title { grid-column: 1 / 8; }
+
+  .manifesto__lead { grid-column: 2 / -1; }
+
+  .head--process .head__part--2 { grid-column: 3 / -1; }
+  .head--process .head__intro { grid-column: 3 / -1; }
+  .head--herbarium .head__part--2 { grid-column: 2 / -1; }
+  .head--herbarium .head__intro { grid-column: 4 / -1; }
+
+  /* Tablet: şerit sağda, metin solda */
+  .reel { margin-top: 0; }
+  .reel__film { inset: 0 0 0 auto; width: 60%; height: 100%; }
+  .reel__list { inset: 0; height: auto; align-content: center; }
+  .reel__entry { grid-column: 1 / 5; gap: var(--sp-2); }
+
+  .step { grid-column: span 4; }
+  .step:nth-child(even) { margin-top: var(--sp-6); }
+
+
+}
+
+/* ==========================================================================
+   Masaüstü — 12 sütun
+   ========================================================================== */
+
+@media (width >= 1280px) {
+  .head__title { grid-column: 1 / 11; }
+  .head__intro { grid-column: 8 / -1; }
+
+  /* Çapraz: ilk cümle sol kenara, ikincisi sağ kenara oturur */
+  .manifesto__a { grid-column: 1 / 9; }
+  .manifesto__b { grid-column: 1 / -1; justify-self: end; white-space: nowrap; }
+  .manifesto__statement { row-gap: 0.5em; }
+  .manifesto__lead { grid-column: 4 / -1; }
+
+  /* Process: kararın satırı ve açıklaması aynı sütundan başlar */
+  .head--process { row-gap: 0; }
+  .head--process .head__label,
+  .head--herbarium .head__label { margin-bottom: var(--sp-2); }
+  .head--process .head__parts { margin-top: var(--sp-8); row-gap: 0.06em; }
+  .head--process .head__part--2,
+  .head--process .head__intro { grid-column: 5 / -1; }
+  .head--process .head__intro { max-width: 40ch; margin-top: var(--sp-6); }
+  .process__steps { margin-top: clamp(var(--sp-12), 9vw, 13rem); }
+
+  /* Herbarium: çapraz başlık, altında ayrı bir nefes olarak açıklama */
+  .head--herbarium { row-gap: 0; }
+  .head--herbarium .head__parts { margin-top: clamp(var(--sp-8), 6vw, 8rem); row-gap: 0.42em; }
+  .head--herbarium .head__part--2 { grid-column: 4 / -1; }
+  .head--herbarium .head__intro {
+    grid-column: 8 / -1;
+    max-width: 36ch;
+    margin-top: clamp(var(--sp-8), 6vw, 8rem);
+  }
+
+  .works > .grid { row-gap: clamp(var(--sp-12), 8vw, 11rem); }
+  .fan { margin-top: clamp(var(--sp-12), 8vw, 11rem); }
+
+  .reel__film { width: 62%; }
+  .reel__entry { grid-column: 1 / 6; gap: 0; }
+  .reel__year-mask { margin-top: var(--sp-3); }
+  .reel__title { margin-top: var(--sp-4); }
+  .reel__text { margin-top: var(--sp-2); font-size: var(--fs-lead); }
+
+  .step { grid-column: span 3; }
+  .step:nth-child(even) { margin-top: var(--sp-8); }
+
+
+}

@@ -1,0 +1,167 @@
+/* ==========================================================================
+   FERN — Design tokens
+   Tüm "harmoni" buradan türer: renk, tipografi, boşluk, hareket, grid.
+   CSS mobile-first: önce mobil, sonra (width >= 768px), sonra (width >= 1280px).
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Palet ------------------------------------------------------------ */
+  --c-fern: #2e4d32;       /* eğrelti yeşili — dolgu, yüzey, tam bölüm zemini */
+  --c-ink: #0e1111;        /* karanlık salon — ana arka plan */
+  --c-moss: #4b5d52;       /* yosun grisi — çizgi, ikincil yüzey */
+  --c-paper: #c7c2b3;      /* eski kâğıt — ana metin */
+  --c-umber: #7a6a58;      /* pirinç — yalnızca küçük ayrıntı ve nesnelerde, zeminde asla */
+  /* Türetilmiş: paletin kendi tonları, koyu zeminde okunacak kadar açılmış */
+  --c-fern-light: #7fa183; /* --c-fern ile aynı ton, daha çok ışık — küçük vurgu metni */
+  --c-moss-light: #8c9487; /* --c-moss + --c-paper — ikincil metin */
+
+  --c-bg: var(--c-ink);
+  --c-surface: #161c1a;
+  --c-text: var(--c-paper);
+  --c-muted: var(--c-moss-light);
+  --c-accent: var(--c-fern-light);
+  --c-em: var(--c-fern-light);
+  --c-detail: var(--c-umber);
+  --c-divider: rgb(199 194 179 / 0.14);
+  --c-line: rgb(199 194 179 / 0.14);
+  --c-line-strong: rgb(199 194 179 / 0.34);
+
+  /* ---- Tipografi ---------------------------------------------------------- */
+  --f-sans: "Outfit", system-ui, sans-serif;                 /* her şey */
+  --f-serif: "Instrument Serif", "Times New Roman", serif;   /* yalnızca italik vurgu */
+  --f-mono: var(--f-sans);                                   /* küçük etiketler de Outfit */
+  /* not: font aileleri @fontsource ile yerel olarak yükleniyor (main.jsx) */
+
+  /* Akışkan ölçek (rem + vw): mobil → 1440 → 1920. Küçük yazılar da ekranla
+     birlikte büyür; başlık / gövde / etiket oranı her genişlikte korunur. */
+  --fs-display: clamp(2.75rem, 1.4rem + 6vw, 8.5rem);       /* 44 → 136 */
+  --fs-h1: clamp(2.5rem, 1.4rem + 4.6vw, 6.5rem);           /* 40 → 104 */
+  --fs-h2: clamp(1.875rem, 1.3rem + 2.5vw, 4rem);           /* 30 → 64 */
+  --fs-h3: clamp(1.375rem, 1.15rem + 1vw, 2.5rem);          /* 22 → 33 → 38 */
+  --fs-lead: clamp(1.125rem, 0.95rem + 0.7vw, 1.875rem);    /* 18 → 25 → 29 */
+  --fs-body: clamp(1rem, 0.88rem + 0.38vw, 1.4375rem);      /* 16 → 20 → 21 */
+  --fs-small: clamp(0.875rem, 0.78rem + 0.28vw, 1.1875rem); /* 14 → 16.5 → 18 */
+  --fs-mono: clamp(0.75rem, 0.64rem + 0.28vw, 1.0625rem);   /* 12 → 14 → 15.5 */
+  --fs-btn: clamp(0.8125rem, 0.7rem + 0.28vw, 1.125rem);
+
+  --lh-tight: 0.94;
+  --lh-snug: 1.08;
+  --lh-body: 1.55;
+  --tr-mono: 0.12em;
+
+  /* ---- Boşluk: 8'in katları ---------------------------------------------- */
+  --sp-1: 0.5rem;   /* 8 */
+  --sp-2: 1rem;     /* 16 */
+  --sp-3: 1.5rem;   /* 24 */
+  --sp-4: 2rem;     /* 32 */
+  --sp-6: 3rem;     /* 48 */
+  --sp-8: 4rem;     /* 64 */
+  --sp-12: 6rem;    /* 96 */
+  --sp-16: 8rem;    /* 128 */
+  --sp-24: 12rem;   /* 192 */
+  --section-y: clamp(var(--sp-12), 6rem + 6vw, var(--sp-24));
+
+  /* ---- Hareket: oktav mantığı (her süre bir öncekinin 2 katı) ------------ */
+  --d-xs: 0.4s;
+  --d-s: 0.8s;
+  --d-m: 1.6s;
+  --d-l: 3.2s;
+  --ease-fern: cubic-bezier(0.65, 0.05, 0.2, 1);   /* yavaş başla, kararlı, sakin bitir */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ---- Film greni --------------------------------------------------------- */
+  --grain-opacity: 0.05;
+  --grain-blend: overlay;
+
+  /* ---- Grid: 4 / 8 / 12 --------------------------------------------------- */
+  --cols: 4;
+  --gutter: 16px;
+  --margin: 20px;
+  --nav-h: 64px;
+  --max-w: 2200px;
+
+  /* ---- Navbar yazısı (roll yüksekliği yazıyla birlikte büyür) ------------- */
+  --nav-fs: 1rem;
+  --roll-h: 1.5rem;
+
+  /* ---- Katmanlar ---------------------------------------------------------- */
+  --z-menu: 80;
+  --z-nav: 90;
+  --z-modal: 100;
+  --z-cut: 700;
+  --z-intro: 800;
+  --z-grain: 900;
+  --z-overlay: 1000;
+}
+
+/* ==========================================================================
+   Bölüm tonları — html[data-tone], lib/useTone.js tarafından değiştirilir.
+   Değişkenler @property ile renk olarak tanımlı: sayfanın tamamı (zemin, metin,
+   çizgi, navbar) birlikte ve yumuşakça geçer.
+   ========================================================================== */
+
+@property --c-bg { syntax: "<color>"; inherits: true; initial-value: #0e1111; }
+@property --c-text { syntax: "<color>"; inherits: true; initial-value: #c7c2b3; }
+@property --c-muted { syntax: "<color>"; inherits: true; initial-value: #8c9487; }
+@property --c-accent { syntax: "<color>"; inherits: true; initial-value: #7fa183; }
+@property --c-em { syntax: "<color>"; inherits: true; initial-value: #7fa183; }
+@property --c-detail { syntax: "<color>"; inherits: true; initial-value: #7a6a58; }
+
+:root {
+  transition:
+    --c-bg 1.2s var(--ease-fern),
+    --c-text 1.2s var(--ease-fern),
+    --c-muted 1.2s var(--ease-fern),
+    --c-accent 1.2s var(--ease-fern),
+    --c-em 1.2s var(--ease-fern),
+    --c-detail 1.2s var(--ease-fern);
+}
+
+:root[data-tone="moss"] { --c-bg: #232d28; --c-muted: #9aa295; --c-detail: #a08f7a; }
+:root[data-tone="forest"] { --c-bg: #182a1c; --c-muted: #99a294; --c-detail: #a08f7a; }
+:root[data-tone="fern"] { --c-bg: var(--c-fern); }
+/* Yosun (#4b5d52): Journey ve Contact */
+:root[data-tone="sage"] {
+  --c-bg: var(--c-moss);
+  --c-text: #e6e2d5;
+  --c-muted: #cfccbe;
+  --c-accent: #bcd2bd;
+  --c-em: #bcd2bd;
+  --c-detail: #d3cfc0;
+  --c-line: rgb(230 226 213 / 0.22);
+  --c-line-strong: rgb(230 226 213 / 0.42);
+}
+
+/* Tek açık bölüm: eski kâğıt */
+:root[data-tone="paper"] {
+  --c-bg: var(--c-paper);
+  --c-text: var(--c-ink);
+  --c-muted: #465049;
+  --c-accent: var(--c-fern);
+  --c-em: var(--c-fern);
+  --c-detail: #63543f;
+  --c-line: rgb(14 17 17 / 0.18);
+  --c-line-strong: rgb(14 17 17 / 0.4);
+}
+
+@media (width >= 768px) {
+  :root {
+    --cols: 8;
+    --gutter: 20px;
+    --margin: 32px;
+    --nav-h: 76px;
+  }
+}
+
+@media (width >= 1280px) {
+  :root {
+    --cols: 12;
+    --gutter: 24px;
+    --margin: 64px;
+    --nav-h: 96px;
+    --nav-fs: 1.25rem;
+    --roll-h: 1.875rem;
+  }
+}

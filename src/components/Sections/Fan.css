@@ -1,0 +1,257 @@
+/* ==========================================================================
+   Yelpaze — mobile-first
+   --Ro dış yarıçap · --Ri iç yarıçap (Fan.jsx → INNER)
+   Çarkın merkezi alanın alt ortasında: ekranda bir kemer görünür
+   ========================================================================== */
+
+.fan {
+  --Ro: 112vw;
+  --Ri: calc(var(--Ro) * 0.62);
+  position: relative;
+  height: calc(var(--Ro) * 0.92);
+  margin-top: var(--sp-8);
+}
+
+/* Yalnızca kemerin üst yarısı görünür; uçları zemine karışır */
+.fan__stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(#000 calc(var(--Ro) * 0.62), transparent calc(var(--Ro) * 0.9));
+  mask-image: linear-gradient(#000 calc(var(--Ro) * 0.62), transparent calc(var(--Ro) * 0.9));
+}
+
+.fan__wheel {
+  --open: 1;
+  position: absolute;
+  top: var(--Ro);
+  left: 50%;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.fan__wedge {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform: rotate(calc(var(--i) * 30deg * var(--open) - 90deg));
+}
+
+/* Kutu ölçüsü Fan.jsx'teki halka parçasıyla aynı (X0, WIDTH, HEIGHT) */
+.fan__frame {
+  position: absolute;
+  left: calc(var(--Ro) * 0.5999);
+  top: calc(var(--Ro) * -0.2532);
+  width: calc(var(--Ro) * 0.4001);
+  height: calc(var(--Ro) * 0.5063);
+}
+
+/* Dilim tepedeyken görsel dik dursun */
+.fan__frame .media--fill {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: calc(var(--Ro) * 0.5063);
+  height: calc(var(--Ro) * 0.4001);
+  translate: -50% -50%;
+  rotate: 90deg;
+}
+
+.fan__frame .media__inner {
+  transition: transform var(--d-m) var(--ease-out);
+}
+
+/* Etkin olmayan dilimler bir adım geride */
+.fan__frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--c-ink);
+  opacity: 0.35;
+  transition: opacity var(--d-s) var(--ease-fern);
+}
+
+.fan__wedge.is-active .fan__frame::after {
+  opacity: 0;
+}
+
+.fan__wedge.is-active .media__inner {
+  transform: scale(1.06);
+}
+
+/* Yer tutucular: her filmin kendi tonu olsun, yelpaze ayırt edilsin */
+.fan__frame .media__ph {
+  background: radial-gradient(110% 80% at 65% 25%, var(--tone-a), var(--tone-b) 75%);
+}
+
+.fan__frame--0 { --tone-a: #4b7350; --tone-b: #1c3120; }
+.fan__frame--1 { --tone-a: #8c9487; --tone-b: #2f3a34; }
+.fan__frame--2 { --tone-a: #6c8075; --tone-b: #222c27; }
+.fan__frame--3 { --tone-a: #c7c2b3; --tone-b: #5d665d; }
+
+.fan__frame .media__label,
+.fan__frame .media__corner {
+  display: none;
+}
+
+/* Film adı dilimin iç kenarında, yay boyunca durur: kemerin her yerinde okunur */
+.fan__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: max-content;
+    padding: 3px 5px;
+  background: var(--c-ink);
+  color: var(--c-text);
+  font-size: 0.5rem;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transform: translateX(calc(var(--Ri) + var(--Ro) * 0.025)) rotate(90deg) translate(-50%, -100%);
+  white-space: nowrap;
+}
+
+/* ---- Kemerin içindeki metin ---------------------------------------------- */
+.fan__center {
+  position: absolute;
+  inset: auto var(--margin) 0;
+  text-align: center;
+  pointer-events: none;
+}
+
+.fan__center button {
+  pointer-events: auto;
+}
+
+.fan__entries {
+  display: grid;
+}
+
+.fan__entry {
+  grid-area: 1 / 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--d-xs) var(--ease-fern),
+    visibility 0s var(--d-xs);
+}
+
+.fan__entry.is-active {
+  opacity: 1;
+  visibility: inherit;
+  transition: opacity var(--d-s) var(--ease-out) 0.15s;
+}
+
+.fan__kind {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: clamp(1.125rem, 0.9rem + 0.8vw, 2rem);
+  line-height: 1.15;
+  color: var(--c-em);
+}
+
+/* Başlık maskenin altından yükselir */
+.fan__title {
+  overflow: hidden;
+  font-size: clamp(1.5rem, 0.75rem + 2.5vw, 3.75rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.fan__title > span {
+  display: block;
+  transform: translateY(105%);
+  transition: transform var(--d-xs) var(--ease-fern);
+}
+
+.fan__entry.is-active .fan__title > span {
+  transform: none;
+  transition: transform var(--d-s) var(--ease-out) 0.15s;
+}
+
+.fan__tech {
+  display: none;
+  color: var(--c-muted);
+}
+
+.fan__watch {
+  margin-top: var(--sp-3);
+}
+
+/* Dört filmin kısa yolu */
+.fan__picks {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: var(--sp-1);
+}
+
+.fan__picks button {
+  min-width: 32px;
+  padding: 8px;
+  color: var(--c-muted);
+  font: inherit;
+  letter-spacing: inherit;
+  transition: color var(--d-xs) var(--ease-fern);
+}
+
+.fan__picks button:hover,
+.fan__picks button.is-active {
+  color: var(--c-accent);
+}
+
+/* ---- Tablet ----------------------------------------------------------- */
+@media (width >= 768px) {
+  .fan {
+    --Ro: min(64vw, 88svh);
+    height: var(--Ro);
+  }
+
+  .fan__label {
+    padding: 4px 8px;
+    font-size: 0.6875rem;
+  }
+
+  .fan__entry {
+    gap: var(--sp-2);
+  }
+
+  .fan__tech {
+    display: grid;
+    gap: 4px;
+  }
+}
+
+/* ---- Masaüstü: kemer sol kenardan sağ kenara --------------------------- */
+@media (width >= 1280px) {
+  .fan {
+    --Ro: min(50vw - var(--margin), 91svh);
+  }
+
+  .fan__label {
+    font-size: 0.8125rem;
+  }
+
+  .fan__watch,
+  .fan__picks,
+  .fan__tech {
+    font-size: clamp(0.9375rem, 0.7rem + 0.36vw, 1.25rem);
+  }
+
+  .fan__watch {
+    margin-top: var(--sp-4);
+  }
+
+  .fan__picks {
+    gap: var(--sp-1);
+    margin-top: var(--sp-2);
+  }
+}

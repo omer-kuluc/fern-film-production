@@ -1,0 +1,117 @@
+/* ==========================================================================
+   Hero — Home (mobile-first)
+   ========================================================================== */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 100svh;
+  padding-top: var(--nav-h);
+  overflow: clip;
+}
+
+/* ---- Sahne: logo -------------------------------------------------------- */
+.hero__stage {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+/* Mobilde logo kadrajdan taşar: yazı ekranı doldursun, kenarlar kırpılsın */
+.hero__art {
+  position: relative;
+  flex: none;
+  width: 185%;
+  aspect-ratio: 1672 / 941;
+  /* "lighten" bu zemine karşı çalışsın (üst katman transform alınca arka plan kaybolur) */
+  isolation: isolate;
+  background: var(--c-bg);
+}
+
+/* Görselin kendi siyahı zeminden koyu: "lighten" ile zemine karışır,
+   maske de kenarlarını eritir — dikdörtgen sınırı görünmez. */
+.hero__logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: lighten;
+  -webkit-mask-image: radial-gradient(ellipse 50% 58% at 50% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 58% at 50% 50%, #000 55%, transparent 100%);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Tanım satırı: logonun alt çizgisinin hemen altında, görselle birlikte ölçeklenir */
+.hero__tag {
+  position: absolute;
+  top: 79.5%;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+/* ---- Cümle --------------------------------------------------------------- */
+.hero__line {
+  position: relative;
+  padding: 0 var(--margin) var(--sp-4);
+  font-size: var(--fs-h3);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.hero__half {
+  display: block;
+}
+
+.hero__half--r {
+  font-size: 1.3em;
+  line-height: 1.2;
+}
+
+/* ---- Tablet ----------------------------------------------------------- */
+@media (width >= 768px) {
+  .hero__art {
+    width: 135%;
+  }
+
+  .hero__half--l {
+    max-width: 20ch;
+  }
+}
+
+/* ---- Masaüstü: logo ortada, cümlenin iki yarısı iki yanında ------------ */
+@media (width >= 1280px) {
+  .hero {
+    grid-template-rows: minmax(0, 1fr);
+    padding-top: 0;
+  }
+
+  .hero__art {
+    width: min(86vw, calc((100svh - 6rem) * 1672 / 941));
+  }
+
+  /* Harflerin dikey ortası görselin %47'sinde */
+  .hero__line {
+    position: absolute;
+    inset: 47.5% 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 var(--margin);
+    translate: 0 -50%;
+    font-size: clamp(1.5rem, 2.1vw, 2.75rem);
+    pointer-events: none;
+  }
+
+  .hero__half--l {
+    max-width: 14ch;
+  }
+
+  .hero__half--r {
+    width: min-content;
+    font-size: 1.6em;
+    line-height: 1;
+    text-align: right;
+  }
+}

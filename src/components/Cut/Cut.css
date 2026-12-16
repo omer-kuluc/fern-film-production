@@ -1,0 +1,51 @@
+/* ==========================================================================
+   Bölüm geçişi (klaket) — mobile-first
+   ========================================================================== */
+
+.cut {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cut);
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+  overflow: hidden;
+}
+
+.cut__bg {
+  position: absolute;
+  inset: 0;
+  background: var(--c-fern);
+  will-change: transform;
+}
+
+.cut__slate {
+  position: relative;
+  width: min(84vw, 30rem);
+  will-change: transform;
+}
+
+.cut__slate .slate {
+  --stripe: 26px;
+}
+
+.cut__slate .slate__main {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-2) var(--sp-4);
+}
+
+.cut__title {
+  font-size: clamp(3.5rem, 2rem + 9vw, 6.5rem);
+}
+
+.cut__aside {
+  display: block;
+}
+
+/* ---- Tablet ve üstü ----------------------------------------------------- */
+@media (width >= 768px) {
+  .cut__slate .slate {
+    --stripe: 32px;
+  }
+}

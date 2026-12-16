@@ -1,0 +1,397 @@
+/* ==========================================================================
+   Contact — makara · klaket · akan film (mobile-first)
+   --strip film genişliği · --gap film ile klaket arası · --half klaket yarısı
+   --top klaketin üst kenarı · --stripe çubuk kalınlığı
+   ========================================================================== */
+
+.contact {
+  position: relative;
+  z-index: 1; /* makara, önceki bölümün üzerinden iner */
+  overflow-x: clip; /* makara yandan girerken sayfa genişlemesin (dikeyde taşabilir) */
+}
+
+.contact__stage {
+  --strip: 52vw;
+  --gap: 10px;
+  --half: calc(50vw - var(--margin));
+  --top: 40svh;
+  --stripe: 26px;
+  --board: 30svh;
+  --row: 56px;
+  position: relative;
+  height: 100svh;
+}
+
+/* JS'in okuduğu ölçü: her yarının açılırken kayacağı mesafe */
+.contact__gauge {
+  position: absolute;
+  width: calc(var(--strip) / 2 + var(--gap));
+  visibility: hidden;
+}
+
+/* ---- Makara ------------------------------------------------------------- */
+.contact__reel {
+  --d: min(78vw, 44svh);
+  position: absolute;
+  top: 3svh;
+  left: calc(50% - var(--d) / 2);
+  width: var(--d);
+  height: var(--d);
+  will-change: transform;
+}
+
+.freel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  /* arka flanş: makaraya kalınlık verir */
+  box-shadow:
+    7px 5px 0 -1px #6b6252,
+    8px 6px 0 0 #2b261f,
+    0 40px 60px -20px rgb(0 0 0 / 0.5);
+}
+
+.freel__svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Film --------------------------------------------------------------- */
+.contact__film {
+  position: absolute;
+  top: calc(3svh + min(78vw, 44svh) / 2);
+  bottom: 0;
+  left: calc(50% - var(--strip) / 2);
+  width: var(--strip);
+  perspective: 1400px;
+}
+
+.film {
+  height: 100%;
+  overflow: hidden;
+  background: #12120f;
+  transform: rotateX(12deg);
+  transform-origin: 50% 0;
+}
+
+.film__run {
+  position: relative;
+  animation: film-run 54s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.contact.is-live .film__run {
+  animation-play-state: running;
+}
+
+/* Liste iki kez basılı: yarısı kadar kayınca başa döner */
+@keyframes film-run {
+  from { transform: translateY(-50%); }
+  to { transform: none; }
+}
+
+.film__frame {
+  --hole: calc(var(--strip) * 0.055);
+  position: relative;
+  height: calc(var(--strip) * 0.64);
+}
+
+.film__frame .media {
+  inset: 4% 14%;
+  width: auto;
+  border-radius: 4px;
+  background: #23251f;
+}
+
+.film__frame .media__ph {
+  background: linear-gradient(160deg, #343a33, #1d201c 70%);
+}
+
+.film__frame .media__label {
+  left: 12px;
+  bottom: 10px;
+  color: var(--c-paper);
+  font-size: 0.5625rem;
+}
+
+.film__frame .media__kind {
+  color: var(--c-fern-light);
+}
+
+.film__frame .media__label .t-muted,
+.film__frame .media__corner {
+  display: none;
+}
+
+/* Dişli delikleri: kare başına dört */
+.film__frame::before,
+.film__frame::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 7%;
+  background: #b8b09f;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 32' preserveAspectRatio='none'%3E%3Crect y='7' width='14' height='18' rx='3.5'/%3E%3C/svg%3E") 0 0 / 100% 25%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 32' preserveAspectRatio='none'%3E%3Crect y='7' width='14' height='18' rx='3.5'/%3E%3C/svg%3E") 0 0 / 100% 25%;
+}
+
+.film__frame::before { left: 3.5%; }
+.film__frame::after { right: 3.5%; }
+
+/* ---- Klaket: iki yarı --------------------------------------------------- */
+.contact__clap {
+  position: absolute;
+  top: var(--top);
+  left: calc(50% - var(--half));
+  display: flex;
+  width: calc(var(--half) * 2);
+}
+
+.half {
+  width: 50%;
+  will-change: transform;
+}
+
+.half__sticks {
+  position: relative;
+  height: calc(var(--stripe) * 2 + 3px);
+}
+
+/* Çubuklar: yalnızca klaketin siyah-beyaz çizgileri, yavaşça akar */
+.half__stick,
+.half__bar {
+  --dir: -58deg;
+  --period: calc(var(--stripe) * 2.3584); /* 2 × kalınlık / sin(58°) */
+  position: absolute;
+  inset-inline: 0;
+  height: var(--stripe);
+  border-block: 1px solid var(--c-ink);
+  background: repeating-linear-gradient(
+      var(--dir),
+      var(--c-paper) 0 var(--stripe),
+      var(--c-ink) var(--stripe) calc(var(--stripe) * 2)
+    )
+    0 0 / var(--period) 100%;
+  animation: stick-run 9s linear infinite;
+  animation-play-state: paused;
+}
+
+.contact.is-live .half__stick,
+.contact.is-live .half__bar {
+  animation-play-state: running;
+}
+
+@keyframes stick-run {
+  to { background-position: var(--period) 0; }
+}
+
+.half--l .half__stick,
+.half--l .half__bar {
+  animation-direction: reverse;
+}
+
+.half__bar {
+  --dir: 58deg;
+  bottom: 0;
+}
+
+.half__stick {
+  bottom: calc(var(--stripe) + 3px);
+}
+
+/* Menteşeler dış uçlarda: iç uçlar kalkar, film aradan geçer */
+.half--l .half__stick { transform-origin: 0 100%; }
+.half--r .half__stick { transform-origin: 100% 100%; }
+
+.half__board {
+  height: var(--board);
+  background: var(--c-ink);
+}
+
+.half__fields {
+  display: flex;
+  height: var(--row);
+  border-bottom: 1px solid rgb(199 194 179 / 0.3);
+  color: var(--c-paper);
+}
+
+.half--r {
+  box-shadow: inset 1px 0 0 rgb(199 194 179 / 0.12);
+}
+
+.half__fields > div {
+  flex: 1 1 0;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  padding-inline: 12px;
+  border-left: 1px solid rgb(199 194 179 / 0.3);
+}
+
+.half--l .half__fields > div:first-child {
+  border-left: 0;
+}
+
+.half__fields dt {
+  color: var(--c-moss-light);
+  font-size: clamp(0.625rem, 0.5rem + 0.28vw, 0.9375rem);
+}
+
+.half__fields dd {
+  font-size: clamp(0.8125rem, 0.6rem + 0.52vw, 1.3125rem);
+}
+
+/* ---- Bilgi -------------------------------------------------------------- */
+
+/* Mobil: film altta karanlığa karışır, metin onun üzerinde */
+.contact__shade {
+  position: absolute;
+  inset: 48% 0 0;
+  background: linear-gradient(transparent, rgb(14 17 17 / 0.9) 40%, var(--c-ink));
+  opacity: 0;
+  pointer-events: none;
+}
+
+.contact__info {
+  --c-text: var(--c-paper);
+  --c-muted: var(--c-moss-light);
+  --c-accent: var(--c-fern-light);
+  --c-em: var(--c-fern-light);
+  position: absolute;
+  inset: auto var(--margin) var(--sp-3);
+  display: grid;
+  gap: var(--sp-4);
+  color: var(--c-text);
+  visibility: hidden;
+}
+
+.contact__line {
+  font-size: clamp(1.875rem, 1.2rem + 2.2vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.contact__line > span,
+.contact__line > em {
+  display: block;
+}
+
+/* Cevap ayrı bir satır: başlıktan nefes payıyla ayrılır */
+.contact__line > em {
+  margin-top: 0.5em;
+  font-size: 1.2em;
+  line-height: 1.1;
+}
+
+.contact__side {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--sp-1);
+}
+
+.contact__ask,
+.contact__copy {
+  color: var(--c-muted);
+}
+
+.contact__mail {
+  --mail-fs: clamp(1.5rem, 1.1rem + 1.4vw, 2.5rem);
+  --roll-h: calc(var(--mail-fs) * 1.5);
+  color: var(--c-accent);
+  font-size: var(--mail-fs);
+  white-space: nowrap;
+}
+
+.contact__mail .roll__a {
+  letter-spacing: -0.01em;
+}
+
+.contact__social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  margin-top: var(--sp-1);
+  font-size: calc(var(--fs-mono) * 1.1);
+}
+
+.contact__social .roll-link {
+  --roll-h: calc(var(--fs-mono) * 1.9);
+}
+
+.contact__copy {
+  font-size: clamp(0.6875rem, 0.58rem + 0.22vw, 0.9375rem);
+}
+
+/* ---- Tablet ve üstü: metin klaketin iki yarısında ----------------------- */
+@media (width >= 768px) {
+  .contact__stage {
+    --strip: clamp(190px, 23vw, 360px);
+    --gap: clamp(14px, 2vw, 34px);
+    --half: min(calc((100vw - var(--margin) * 2 - var(--strip) - var(--gap) * 2) / 2), 580px);
+    --top: 38svh;
+    --stripe: clamp(26px, 2.6vw, 40px);
+    --board: min(48svh, 540px);
+    --row: clamp(60px, 4.4vw, 88px);
+  }
+
+  .contact__reel {
+    --d: min(56vw, 46svh);
+    top: 1svh;
+  }
+
+  .contact__film {
+    top: calc(1svh + min(56vw, 46svh) / 2);
+  }
+
+  .contact__shade {
+    display: none;
+  }
+
+  .contact__info {
+    inset: calc(var(--top) + var(--stripe) * 2 + 3px + var(--row)) auto auto 50%;
+    grid-template-columns: var(--half) var(--half);
+    gap: calc(var(--strip) + var(--gap) * 2);
+    height: calc(var(--board) - var(--row));
+    translate: -50% 0;
+  }
+
+  .contact__line,
+  .contact__side {
+    padding: clamp(16px, 2vw, 32px);
+  }
+
+  .contact__line {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: min(clamp(1.375rem, 2.9vw, 3.5rem), 5.4svh);
+  }
+
+  .contact__line > em {
+    margin-top: 0;
+  }
+
+  .half__fields > div {
+    padding-inline: clamp(16px, 2vw, 32px);
+  }
+
+  .contact__side {
+    grid-template-rows: auto auto 1fr auto;
+  }
+
+  .contact__mail {
+    --mail-fs: clamp(1.375rem, 2.3vw, 2.75rem);
+  }
+}
+
+/* ---- Hareket azaltma: sahne açık ve durağan ----------------------------- */
+.contact.is-static .half--l { transform: translateX(calc((var(--strip) / 2 + var(--gap)) * -1)); }
+.contact.is-static .half--r { transform: translateX(calc(var(--strip) / 2 + var(--gap))); }
+.contact.is-static .contact__info { visibility: visible; }
+.contact.is-static .contact__shade { opacity: 1; }
+.contact.is-static :is(.film__run, .half__stick, .half__bar) { animation: none; }
