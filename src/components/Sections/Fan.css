@@ -47,6 +47,19 @@
   height: calc(var(--Ro) * 0.5063);
 }
 
+/* Çark tutulup çevrilir; dikey parmak hareketi sayfayı kaydırmaya devam eder */
+.fan__frame {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fan__stage.is-dragging,
+.fan__stage.is-dragging * {
+  cursor: grabbing;
+}
+
 /* Dilim tepedeyken görsel dik dursun */
 .fan__frame .media--fill {
   inset: auto;
@@ -101,7 +114,7 @@
   left: 0;
   top: 0;
   width: max-content;
-    padding: 3px 5px;
+  padding: 3px 5px;
   background: var(--c-ink);
   color: var(--c-text);
   font-size: 0.5rem;
@@ -186,28 +199,6 @@
   margin-top: var(--sp-3);
 }
 
-/* Dört filmin kısa yolu */
-.fan__picks {
-  display: flex;
-  justify-content: center;
-  gap: 2px;
-  margin-top: var(--sp-1);
-}
-
-.fan__picks button {
-  min-width: 32px;
-  padding: 8px;
-  color: var(--c-muted);
-  font: inherit;
-  letter-spacing: inherit;
-  transition: color var(--d-xs) var(--ease-fern);
-}
-
-.fan__picks button:hover,
-.fan__picks button.is-active {
-  color: var(--c-accent);
-}
-
 /* ---- Tablet ----------------------------------------------------------- */
 @media (width >= 768px) {
   .fan {
@@ -241,17 +232,11 @@
   }
 
   .fan__watch,
-  .fan__picks,
   .fan__tech {
     font-size: clamp(0.9375rem, 0.7rem + 0.36vw, 1.25rem);
   }
 
   .fan__watch {
     margin-top: var(--sp-4);
-  }
-
-  .fan__picks {
-    gap: var(--sp-1);
-    margin-top: var(--sp-2);
   }
 }

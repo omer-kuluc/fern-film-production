@@ -2,10 +2,9 @@ import { useRef } from 'react'
 import { gsap, useGSAP } from '../../lib/motion'
 import { revealHead } from '../../lib/reveals'
 import SectionHead from './SectionHead'
-import RackFocus from './RackFocus'
 import Fan from './Fan'
 
-/* Work — ürettiklerimiz: başlık + netlik kaydırmalı kategori listesi + dönen yelpaze */
+/* Work — ürettiklerimiz: başlık + dönen, sürüklenebilir yelpaze */
 export default function Works({ ready, onPlay }) {
   const root = useRef(null)
 
@@ -21,7 +20,6 @@ export default function Works({ ready, onPlay }) {
     <section ref={root} id="work" className="section works">
       <div className="grid">
         <SectionHead name="Work" kicker="The things we create" title="Stories that haven’t been seen before." />
-        <RackFocus ready={ready} />
       </div>
 
       <Fan ready={ready} onPlay={onPlay} />

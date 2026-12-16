@@ -131,14 +131,11 @@ export default function Navbar({ ready, onNavigate }) {
             type="button"
             className="nav__toggle t-mono"
             data-reveal
+            aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="mobile-menu"
             onClick={() => setOpen((v) => !v)}
           >
-            <span className="nav__toggle-label">
-              <span>Menu</span>
-              <span aria-hidden="true">Close</span>
-            </span>
             <span className="nav__toggle-icon" aria-hidden="true">
               <i />
               <i />

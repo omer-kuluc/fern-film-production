@@ -18,8 +18,6 @@ export const SHOWREEL = {
 }
 
 /* ---- Work ---------------------------------------------------------------- */
-export const WORK_CATEGORIES = ['Selected Films', 'Commercial Work', 'Experimental Films', 'Visual Explorations']
-
 /* Yelpazede sırayla döner (Fan.jsx).
    poster:  dilimde duran film karesi (yatay kadraj, 5:4; konu ortada)
    preview: dilim öne gelince / hover'da sessizce oynayan kısa önizleme (3–6 sn)

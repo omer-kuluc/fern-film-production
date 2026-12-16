@@ -65,6 +65,8 @@
 }
 
 .hero__half--r {
+  /* çapraz: grid'in ikinci sütunundan başlar */
+  margin-left: calc((100% - var(--gutter) * 3) / 4 + var(--gutter));
   font-size: 1.3em;
   line-height: 1.2;
 }
@@ -77,6 +79,10 @@
 
   .hero__half--l {
     max-width: 20ch;
+  }
+
+  .hero__half--r {
+    margin-left: 0;
   }
 }
 

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { gsap, SplitText, useGSAP, DUR, prefersReducedMotion } from '../../lib/motion'
+import { gsap, SplitText, useGSAP, DUR, isMobile, prefersReducedMotion } from '../../lib/motion'
 import { revealHead } from '../../lib/reveals'
 import { scrubScene } from '../../lib/scrub'
 import SectionHead from './SectionHead'
@@ -53,6 +53,7 @@ const ENTER = [
 export default function Herbarium({ ready }) {
   const root = useRef(null)
   const [open, setOpen] = useState(null)
+  const [mobile] = useState(isMobile) // mobilde görseller intro sırasında iner, hazır bekler
 
   useGSAP(
     () => {
@@ -66,8 +67,16 @@ export default function Herbarium({ ready }) {
 
       names.forEach((el, i) => ENTER[i % ENTER.length](el, { trigger: el, start: 'top 88%', once: true }))
 
-      // Dokunmatik: görseller satırla birlikte, alttan açılan maskeyle gelir
-      if (!window.matchMedia('(width >= 1280px) and (hover: hover) and (pointer: fine)').matches)
+      // Mobil: görsel ekrana girdiği anda görünür; kaydırdıkça genişleyip yerine oturur
+      if (isMobile())
+        q('.plate__image').forEach((el) =>
+          gsap
+            .timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 62%', scrub: true } })
+            .fromTo(el, { clipPath: 'inset(0% 9% 0% 9%)' }, { clipPath: 'inset(0% 0% 0% 0%)' }, 0)
+            .fromTo(el.firstElementChild, { scale: 1.2 }, { scale: 1 }, 0),
+        )
+      // Tablet: görseller satırla birlikte, alttan açılan maskeyle gelir
+      else if (!window.matchMedia('(width >= 1280px) and (hover: hover) and (pointer: fine)').matches)
         q('.plate__image').forEach((el, i) =>
           gsap.fromTo(
             el,
@@ -113,7 +122,7 @@ export default function Herbarium({ ready }) {
               <div className="plate__images">
                 {HERBARIUM_IMAGES[name].map(({ src, alt }) => (
                   <div key={src} className="plate__image">
-                    <img src={src} alt={alt} loading="lazy" decoding="async" />
+                    <img src={src} alt={alt} loading={mobile ? 'eager' : 'lazy'} decoding={mobile ? 'sync' : 'async'} />
                   </div>
                 ))}
               </div>

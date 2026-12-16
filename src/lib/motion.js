@@ -22,3 +22,6 @@ export const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export { gsap, ScrollTrigger, SplitText, useGSAP }
+
+/** Mobil düzen (CSS'teki tablet eşiğinin altı) */
+export const isMobile = () => window.matchMedia('(width < 768px)').matches

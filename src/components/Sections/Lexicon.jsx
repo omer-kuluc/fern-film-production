@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useRef } from 'react'
-import { gsap, useGSAP, DUR, prefersReducedMotion } from '../../lib/motion'
+import { gsap, useGSAP, DUR, isMobile, prefersReducedMotion } from '../../lib/motion'
 import { drawRule, revealFade, revealLines } from '../../lib/reveals'
 import { scrubScene } from '../../lib/scrub'
 import { buildFern } from '../../lib/fern'
@@ -51,9 +51,11 @@ export default function Lexicon({ ready }) {
         scrollTrigger: { trigger: scenes, start: 'top 72%', once: true },
       })
 
+      const mobile = isMobile()
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
       // Bitki: sap uzar, yan yapraklar aşağıdan yukarı açılır
-      tl.fromTo(q('.lex__stem'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8 }, 0)
+      // Mobil: sap baştan durur, yapraklar daha uzun bir yolda tek tek tamamlanır
+      if (!mobile) tl.fromTo(q('.lex__stem'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8 }, 0)
       q('.lex__pinna').forEach((el, i) => {
         tl.fromTo(
           el,
@@ -63,9 +65,14 @@ export default function Lexicon({ ready }) {
         )
       })
       // Uzaklık: yankılar kelimenin içinden çıkıp ufka doğru gider
-      tl.fromTo(q('.lex__far'), { '--far': 0 }, { '--far': 1, duration: 1, ease: 'power1.out' }, 0)
+      const far = mobile ? gsap.timeline({ paused: true, defaults: { ease: 'none' } }) : tl
+      far.fromTo(q('.lex__far'), { '--far': 0 }, { '--far': 1, duration: 1, ease: 'power1.out' }, 0)
 
-      return scrubScene({ animation: tl, trigger: scenes, start: 'top 78%', end: 'center 42%' })
+      const range = { trigger: scenes, start: 'top 78%', end: 'center 42%' }
+      if (!mobile) return scrubScene({ animation: tl, ...range })
+
+      const offs = [scrubScene({ animation: far, ...range }), scrubScene({ animation: tl, trigger: scenes, start: 'top 88%', end: 'top 8%' })]
+      return () => offs.forEach((off) => off())
     },
     { scope: root, dependencies: [ready] },
   )

@@ -126,26 +126,9 @@
   justify-self: end;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding-block: var(--sp-1);
-}
-
-.nav__toggle-label {
-  position: relative;
-  display: block;
-  height: 16px;
-  overflow: hidden;
-}
-
-.nav__toggle-label > span {
-  display: block;
-  height: 16px;
-  line-height: 16px;
-  transition: transform var(--d-s) var(--ease-fern);
-}
-
-.nav.is-open .nav__toggle-label > span {
-  transform: translateY(-100%);
+  /* yalnızca simge: parmak için 44 piksellik alan, çizgiler yine kenar boşluğunda */
+  padding: 17px 11px;
+  margin-right: -11px;
 }
 
 .nav__toggle-icon {
@@ -203,27 +186,16 @@
   pointer-events: none;
 }
 
-/* Yer tutucu etiketi menü içeriğiyle çakışmasın: sağ üste al */
-.menu__bg .media__label {
-  top: calc(var(--nav-h) + var(--sp-2));
-  bottom: auto;
-  left: auto;
-  right: var(--margin);
-  align-items: flex-end;
-  text-align: right;
+/* Arka planda yazı olmaz */
+.menu__bg :is(.media__label, .media__corner) {
+  display: none;
 }
 
 .menu__body {
   position: relative;
   min-height: 100svh;
-  grid-template-rows: auto 1fr auto;
-  row-gap: var(--sp-6);
-  padding-top: calc(var(--nav-h) + var(--sp-4));
-  padding-bottom: var(--sp-4);
-}
-
-.menu__kicker {
-  grid-column: 1 / -1;
+  padding-top: var(--nav-h);
+  padding-bottom: var(--sp-2);
 }
 
 .menu__list {
@@ -239,12 +211,12 @@
   display: grid;
   grid-template-columns: 2.25rem 1fr;
   align-items: baseline;
-  padding-block: var(--sp-2);
+  padding-block: min(var(--sp-2), 1.8svh);
 }
 
 .menu__time {
   grid-column: 2;
-  margin-top: 6px;
+  margin-top: min(6px, 0.6svh);
 }
 
 .menu__no {
@@ -261,7 +233,8 @@
   display: block;
   font-family: var(--f-sans);
   font-weight: 500;
-  font-size: clamp(2.75rem, 14vw, 4.5rem);
+  /* beş seçenek her telefonda tek ekrana sığar */
+  font-size: clamp(1.125rem, min(10.5vw, 5.2svh), 3.25rem);
   line-height: 1;
   letter-spacing: -0.02em;
   text-transform: uppercase;
@@ -278,28 +251,6 @@
   height: 1px;
   background: var(--c-line);
   transform-origin: left center;
-}
-
-.menu__foot {
-  grid-column: 1 / -1;
-  display: grid;
-  gap: var(--sp-2);
-}
-
-.menu__mail {
-  color: var(--c-accent);
-  justify-self: start;
-}
-
-.menu__social {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-  color: var(--c-muted);
-}
-
-.menu__social a:hover {
-  color: var(--c-text);
 }
 
 /* ---- Tablet: linkler görünür, hamburger gider ------------------------- */

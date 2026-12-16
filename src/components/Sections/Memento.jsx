@@ -20,16 +20,21 @@ const WIDE = [
   [17, 27, 6],
   [39, 21, -4],
 ]
+/* Dikey telefon: dört kart cümlenin üstünde, dört kart altında; orta bant boş kalır */
 const NARROW = [
-  [-31, -36, -6],
-  [3, -33, 4],
-  [32, -35, 7],
-  [-27, -14, 5],
-  [28, -14.5, -5],
-  [-29, 17, -4],
-  [28, 16, 6],
-  [0, 35, -3],
+  [-27, -36, -6],
+  [18, -37, 5],
+  [-12, -17.5, 4],
+  [31, -18, -5],
+  [-31, 21, 5],
+  [13, 22, -4],
+  [-14, 39.5, -6],
+  [29, 40, 6],
 ]
+/* Yatay telefon: ekran alçak, kartlar üst ve alt kenara çekilir */
+const LOW = WIDE.map(([x, y, r]) => [x, Math.sign(y) * 32, r])
+
+const layout = () => (window.innerWidth >= 768 ? WIDE : window.innerHeight > window.innerWidth ? NARROW : LOW)
 
 /* Destede hover: kart öne atlamaz, dağılacağı yöne doğru desteden çekilir */
 const slideOut = (i) => {
@@ -47,7 +52,7 @@ export default function Memento({ ready, items, line }) {
       const stage = root.current
       const q = gsap.utils.selector(root)
       const cards = q('.memo')
-      const spot = (i) => (window.innerWidth < 768 ? NARROW : WIDE)[i % WIDE.length]
+      const spot = (i) => layout()[i % WIDE.length]
 
       // force3D: kart bütün yol boyunca aynı katmanda kalır, yazısı yeniden çizilmez
       gsap.set(cards, { xPercent: -50, yPercent: -50, force3D: true })

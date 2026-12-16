@@ -20,7 +20,6 @@ export default function MobileMenu({ open, originRef, onNavigate }) {
         .timeline({ paused: true, defaults: { ease: 'fern' } })
         .fromTo(el, { '--r': '0%' }, { '--r': '150%', duration: DUR.s * 1.5 }, 0)
         .fromTo(q('.menu__bg'), { scale: 1.25 }, { scale: 1, duration: DUR.m, ease: 'fernOut' }, 0)
-        .fromTo(q('.menu__kicker'), { autoAlpha: 0 }, { autoAlpha: 1, duration: DUR.s }, 0.35)
         .fromTo(
           q('.menu__label-inner'),
           { yPercent: 115 },
@@ -29,12 +28,6 @@ export default function MobileMenu({ open, originRef, onNavigate }) {
         )
         .fromTo(q('.menu__aside'), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: DUR.s, stagger: 0.07 }, 0.5)
         .fromTo(q('.menu__rule'), { scaleX: 0 }, { scaleX: 1, duration: DUR.m, stagger: 0.07 }, 0.35)
-        .fromTo(
-          q('[data-foot]'),
-          { autoAlpha: 0, y: 16 },
-          { autoAlpha: 1, y: 0, duration: DUR.s, stagger: 0.06, ease: 'fernOut' },
-          0.6,
-        )
     },
     { scope: root },
   )
@@ -99,10 +92,6 @@ export default function MobileMenu({ open, originRef, onNavigate }) {
       </div>
 
       <div className="menu__body grid">
-        <p className="menu__kicker t-mono">
-          Index <span className="t-muted">— 23:00 → 05:00</span>
-        </p>
-
         <ul className="menu__list">
           {NAV_LINKS.map((link) => (
             <li key={link.id} className="menu__item">
@@ -117,20 +106,6 @@ export default function MobileMenu({ open, originRef, onNavigate }) {
             </li>
           ))}
         </ul>
-
-        <div className="menu__foot">
-          <p className="menu__write t-h3" data-foot>
-            Write to us. <em>We&apos;re probably up.</em>
-          </p>
-          <a className="menu__mail t-mono" href="mailto:hello@fern.studio" data-foot>
-            hello@fern.studio
-          </a>
-          <ul className="menu__social t-mono" data-foot>
-            <li><a href="#">Instagram</a></li>
-            <li><a href="#">Vimeo</a></li>
-            <li><a href="#">X</a></li>
-          </ul>
-        </div>
       </div>
     </div>
   )

@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { gsap, ScrollTrigger, SplitText, useGSAP, DUR, prefersReducedMotion } from '../../lib/motion'
 import { scrubScene } from '../../lib/scrub'
 import MediaSlot from '../MediaSlot/MediaSlot'
@@ -25,10 +25,23 @@ const BOARD = {
    2) Önünde klaket belirir ve çarpar
    3) Klaket ortadan ikiye ayrılır, sola ve sağa açılır; makaradan çıkan film
       aradan geçip aşağı akar (scroll'dan bağımsız, döngü hâlinde)
-   4) İletişim bilgisi klaketin iki yarısına yazılır (mobilde altta belirir)
+   4) İletişim bilgisi klaketin iki yarısına yazılır
+   Mobil: klaket alt alta iki klakete ayrılır; makara soldan aralarına yuvarlanır ve film
+   ikisinin arasından yatay akar. Metinler klaketlerin içinde, filme değmez.
    Film kareleri: data/content.js → FILM_FRAMES */
+const WIDE = '(width >= 768px), (width >= 560px) and (orientation: landscape)' // Contact.css ile aynı
+
 export default function Contact({ ready }) {
   const root = useRef(null)
+  const built = useRef(false)
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches)
+
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE)
+    const onChange = () => setWide(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
 
   useGSAP(
     () => {
@@ -61,7 +74,7 @@ export default function Contact({ ready }) {
         .timeline({ paused: true, defaults: { ease: 'none', force3D: true } })
         .fromTo(reel, { y: () => -(middle() + window.innerHeight * 0.1) }, { y: 0, duration: 1 }, 0)
         .fromTo(reel, { x: () => window.innerWidth * 0.5 + reel.offsetWidth * 0.2 }, { x: 0, duration: 1, ease: 'sine.out' }, 0)
-        .fromTo(reel, { scale: 0.24 }, { scale: 1, duration: 1, ease: 'power1.in' }, 0)
+        .fromTo(reel, { scale: wide ? 0.24 : 0.5 }, { scale: 1, duration: 1, ease: 'power1.in' }, 0)
         .fromTo(reel, { rotation: 420 }, { rotation: 0, duration: 1, ease: 'sine.out' }, 0)
       const offRoll = scrubScene({ animation: roll, trigger: stage, start: 'top 96%', end: 'top top' })
 
@@ -70,7 +83,6 @@ export default function Contact({ ready }) {
       const info = gsap
         .timeline({ paused: true })
         .set(q('.contact__info'), { autoAlpha: 1 })
-        .fromTo(q('.contact__shade'), { opacity: 0 }, { opacity: 1, duration: DUR.s, ease: 'none' }, 0)
         .fromTo(split.words, { yPercent: 115 }, { yPercent: 0, duration: DUR.s, stagger: 0.05, ease: 'fernOut' }, 0)
         .fromTo(
           q('.contact__mail'),
@@ -96,6 +108,9 @@ export default function Contact({ ready }) {
 
       tl.fromTo(q('.contact__clap'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, 0)
         .fromTo(q('.contact__clap'), { yPercent: 45 }, { yPercent: 0, duration: 0.8, ease: 'power3.out' }, 0)
+
+      if (wide)
+        tl
         // çubuklar aralık gelir, çarpar
         .fromTo(sticks.l, { rotation: -9 }, { rotation: 0, duration: 0.22, ease: 'power2.in' }, 0.75)
         .fromTo(sticks.r, { rotation: 9 }, { rotation: 0, duration: 0.22, ease: 'power2.in' }, 0.75)
@@ -111,13 +126,36 @@ export default function Contact({ ready }) {
           { clipPath: 'inset(0% -10% 0% -10%)', duration: 1.1, ease: 'power1.inOut' },
           1.2,
         )
-        .to({}, { duration: 0.35 })
+      else {
+        // Mobil: iki klaket üst üste, tek klaket gibi çarpar; sonra biri yukarı biri aşağı gider
+        const freel = q('.freel')[0]
+        const disc = q('.freel__svg')[0]
+        const film = q('.contact__film')[0]
+        const centre = (half) => (stage.offsetHeight - half.offsetHeight) / 2 - half.offsetTop
+        const both = [...sticks.l, ...sticks.r]
+        const part = { duration: 1.1, ease: 'power2.inOut' }
+        tl.fromTo(both, { rotation: -9 }, { rotation: 0, duration: 0.22, ease: 'power2.in' }, 0.75)
+          .fromTo(halves.l, { y: () => centre(halves.l[0]) }, { y: 0, ...part }, 1.15)
+          .fromTo(halves.r, { y: () => centre(halves.r[0]) }, { y: 0, ...part }, 1.15)
+          .to(sticks.l, { rotation: -6, ...part }, 1.15)
+          .to(sticks.r, { rotation: -4, ...part }, 1.15)
+          // makara klaketlere değmeden yol alır: yukarıdan sola yuvarlanıp çıkar,
+          // aralık açılınca soldan film hizasında geri gelir
+          .fromTo(freel, { x: 0, y: 0, scale: 1 }, { x: () => -(stage.offsetWidth / 2 + reel.offsetWidth * 0.7), duration: 0.4, ease: 'power2.in' }, 0.85)
+          .fromTo(disc, { rotation: 0 }, { rotation: -220, duration: 0.4, ease: 'power2.in' }, 0.85)
+          .set(freel, { y: () => film.offsetTop + film.offsetHeight / 2 - middle(), scale: () => (film.offsetHeight * 1.04) / reel.offsetWidth }, 1.6)
+          .to(freel, { x: () => film.offsetLeft - stage.offsetWidth / 2, duration: 0.5, ease: 'power2.out' }, 2)
+          .to(disc, { rotation: 0, duration: 0.5, ease: 'power2.out' }, 2)
+          // film makaradan sağa doğru açılır
+          .fromTo(film, { clipPath: 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.6, ease: 'power1.inOut' }, 2.2)
+      }
+      tl.to({}, { duration: 0.35 })
 
       const offScene = scrubScene({
         animation: tl,
         trigger: stage,
         start: 'top top',
-        end: () => `+=${window.innerHeight * 2.2}`,
+        end: () => `+=${window.innerHeight * (wide ? 2.2 : 2.5)}`,
         pin: true,
         onProgress() {
           if (tl.time() >= OPEN_AT) info.timeScale(1).play()
@@ -137,12 +175,16 @@ export default function Contact({ ready }) {
         },
       })
 
+      // Telefon çevrildi: sahne yeniden kuruldu, başlıklar yeniden dizildikten sonra ölçüler tazelensin
+      if (built.current) gsap.delayedCall(0.7, () => ScrollTrigger.refresh())
+      built.current = true
+
       return () => {
         offRoll()
         offScene()
       }
     },
-    { scope: root, dependencies: [ready] },
+    { scope: root, dependencies: [ready, wide], revertOnUpdate: true },
   )
 
   const strip = (copy) =>
@@ -193,8 +235,6 @@ export default function Contact({ ready }) {
             </div>
           ))}
         </div>
-
-        <div className="contact__shade" aria-hidden="true" />
 
         <div className="contact__info">
           <p className="contact__line">
