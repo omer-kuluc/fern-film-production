@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ScrollTrigger } from './lib/motion'
-import { initLenis, lockScroll } from './lib/lenis'
+import { initLenis, lockScroll, resetScroll } from './lib/lenis'
 import useFontsReady from './hooks/useFontsReady'
 import useTone from './hooks/useTone'
 import { SHOWREEL } from './data/content'
@@ -25,7 +25,11 @@ export default function App() {
   const fontsReady = useFontsReady()
   // Site animasyonları intro perdesi açılırken başlar
   const [introDone, setIntroDone] = useState(false)
-  const endIntro = useCallback(() => setIntroDone(true), [])
+  // Site her zaman hero'dan açılır; kaldığı yere dönmez
+  const endIntro = useCallback(() => {
+    resetScroll()
+    setIntroDone(true)
+  }, [])
   const ready = fontsReady && introDone
   // Modal kapanırken içerik kaybolmasın diye son film state'te kalır
   const [modal, setModal] = useState({ open: false, item: SHOWREEL })

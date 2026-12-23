@@ -1,5 +1,5 @@
 import { Fragment, useMemo, useRef } from 'react'
-import { gsap, useGSAP, DUR, isMobile, prefersReducedMotion } from '../../lib/motion'
+import { gsap, useGSAP, DUR, prefersReducedMotion } from '../../lib/motion'
 import { drawRule, revealFade, revealLines } from '../../lib/reveals'
 import { scrubScene } from '../../lib/scrub'
 import { buildFern } from '../../lib/fern'
@@ -51,11 +51,8 @@ export default function Lexicon({ ready }) {
         scrollTrigger: { trigger: scenes, start: 'top 72%', once: true },
       })
 
-      const mobile = isMobile()
       const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
-      // Bitki: sap uzar, yan yapraklar aşağıdan yukarı açılır
-      // Mobil: sap baştan durur, yapraklar daha uzun bir yolda tek tek tamamlanır
-      if (!mobile) tl.fromTo(q('.lex__stem'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8 }, 0)
+      // Bitki: sap hep oradadır; yan yapraklar uzun bir yolda, aşağıdan yukarı tek tek eklenir
       q('.lex__pinna').forEach((el, i) => {
         tl.fromTo(
           el,
@@ -65,13 +62,13 @@ export default function Lexicon({ ready }) {
         )
       })
       // Uzaklık: yankılar kelimenin içinden çıkıp ufka doğru gider
-      const far = mobile ? gsap.timeline({ paused: true, defaults: { ease: 'none' } }) : tl
+      const far = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
       far.fromTo(q('.lex__far'), { '--far': 0 }, { '--far': 1, duration: 1, ease: 'power1.out' }, 0)
 
-      const range = { trigger: scenes, start: 'top 78%', end: 'center 42%' }
-      if (!mobile) return scrubScene({ animation: tl, ...range })
-
-      const offs = [scrubScene({ animation: far, ...range }), scrubScene({ animation: tl, trigger: scenes, start: 'top 88%', end: 'top 8%' })]
+      const offs = [
+        scrubScene({ animation: tl, trigger: scenes, start: 'top 88%', end: 'top 8%' }),
+        scrubScene({ animation: far, trigger: scenes, start: 'top 78%', end: 'center 42%' }),
+      ]
       return () => offs.forEach((off) => off())
     },
     { scope: root, dependencies: [ready] },
@@ -82,7 +79,7 @@ export default function Lexicon({ ready }) {
       <div className="lex__scenes" aria-hidden="true">
         <div className="lex__scene lex__scene--plant" data-reveal>
           <svg className="lex__fern" viewBox="-0.36 -1.02 0.82 1.04">
-            <path className="lex__stem" d={stem} pathLength="1" />
+            <path className="lex__stem" d={stem} />
             {pinnae.map(({ d, rib, origin }) => (
               <g key={origin + rib.slice(-14)} className="lex__pinna" data-origin={origin}>
                 <path d={d} />

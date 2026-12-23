@@ -10,9 +10,6 @@ import './styles/base.css'
 import './styles/grid.css'
 import App from './App.jsx'
 
-// Intro her zaman hero'ya açılır: yenilemede eski kaydırma konumu geri gelmesin
-history.scrollRestoration = 'manual'
-
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

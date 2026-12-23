@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { gsap, useGSAP, prefersReducedMotion } from '../../lib/motion'
+import { preloadImages } from '../../lib/preload'
 import { LOGO } from '../../data/content'
 import './Intro.css'
 
@@ -7,7 +8,7 @@ import './Intro.css'
    5 → 1 geri sayım: her sayıda ibre bir tur döner, renk bir adım koyulaşır
    (eski kâğıt → toprak → yosun → eğrelti yeşili → sitenin siyahı).
    Sonunda halka bir kamera irisi gibi açılır, içinden hero görünür.
-   Yükleme (fontlar + logo) bitmediyse son sayıda bekler. */
+   Yükleme (fontlar + logo + fotoğraflar) bitmediyse son sayıda bekler. */
 
 const FROM = 5
 const SECONDS = 1.4 // sayı başına süre
@@ -31,6 +32,7 @@ export default function Intro({ fontsReady, onDone }) {
   const [count, setCount] = useState(FROM)
   const [gone, setGone] = useState(false)
   const [logoReady, setLogoReady] = useState(false)
+  const [imagesReady, setImagesReady] = useState(false)
 
   /* Atlanıyorsa siteyi hemen başlat */
   useEffect(() => {
@@ -46,11 +48,16 @@ export default function Intro({ fontsReady, onDone }) {
     img.src = LOGO
   }, [])
 
+  /* Herbarium ve Philosophy fotoğrafları da perde açılmadan insin */
+  useEffect(() => {
+    preloadImages().then(() => setImagesReady(true))
+  }, [])
+
   /* Yükleme bitince, son sayıda bekleyen film devam eder */
   useEffect(() => {
-    loaded.current = fontsReady && logoReady
+    loaded.current = fontsReady && logoReady && imagesReady
     if (loaded.current && timeline.current?.paused()) timeline.current.resume()
-  }, [fontsReady, logoReady])
+  }, [fontsReady, logoReady, imagesReady])
 
   useGSAP(
     () => {

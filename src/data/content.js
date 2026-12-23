@@ -7,7 +7,7 @@
    Alan boş ('') kaldıkça sitede etiketli bir yer tutucu görünür.
    ========================================================================== */
 
-export const LOGO = '/media/fern-logo-v4.webp'
+export const LOGO = '/media/fern-logo-v5.webp'
 
 /* "Watch the reel" bağlantısının açtığı sesli film */
 export const SHOWREEL = {

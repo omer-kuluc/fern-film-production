@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { gsap, SplitText, useGSAP, isMobile, prefersReducedMotion } from '../../lib/motion'
+import { useRef } from 'react'
+import { gsap, SplitText, useGSAP, prefersReducedMotion } from '../../lib/motion'
 import { revealHead } from '../../lib/reveals'
 import { scrubScene } from '../../lib/scrub'
 import SectionHead from './SectionHead'
@@ -13,7 +13,6 @@ import './Philosophy.css'
    Nesneler: data/content.js → BELIEFS */
 export default function Philosophy({ ready }) {
   const root = useRef(null)
-  const [mobile] = useState(isMobile) // mobilde görseller intro sırasında iner, hazır bekler
 
   useGSAP(
     () => {
@@ -22,11 +21,6 @@ export default function Philosophy({ ready }) {
       revealHead(q)
       if (prefersReducedMotion()) return
 
-      // Mobil: nesne cümlesinin bitmesini beklemez, onunla birlikte gelir
-      const narrow = isMobile()
-      const gap = narrow ? 0.85 : 1.15
-      const wait = narrow ? 0 : 0.55
-
       const offs = q('.belief').map((belief) => {
         const clauses = [...belief.querySelectorAll('.belief__clause')]
         const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
@@ -34,25 +28,25 @@ export default function Philosophy({ ready }) {
         clauses.forEach((clause, i) => {
           const words = SplitText.create(clause, { type: 'words' }).words
           const object = belief.querySelector(`.belief__object--${clause.dataset.side}`)
-          const at = i * gap
+          const at = i * 0.85
           const out = clause.dataset.side === 'right' ? 1 : -1
           tl.fromTo(words, { opacity: 0.16 }, { opacity: 1, duration: 0.3, stagger: 0.5 / words.length }, at)
-            // Nesne: alttan açılan maskeyle yükselir, sonra çok yavaş süzülür
+            // Nesne cümlesiyle birlikte gelir: alttan açılan maskeyle yükselir, sonra çok yavaş süzülür
             .fromTo(
               object,
               { clipPath: 'inset(100% -20% 0% -20%)' },
               { clipPath: 'inset(-20% -20% -20% -20%)', duration: 0.6, ease: 'power2.out' },
-              at + wait,
+              at,
             )
             .fromTo(
               object.firstElementChild,
               { yPercent: 34, rotation: out * 7, scale: 0.94 },
               { yPercent: 0, rotation: 0, scale: 1, duration: 0.75, ease: 'power2.out', force3D: true },
-              at + wait,
+              at,
             )
-            .to(object.firstElementChild, { yPercent: -5, duration: 2.75 - at - wait - 0.75 }, at + wait + 0.75)
+            .to(object.firstElementChild, { yPercent: -5, duration: 2 - at }, at + 0.75)
         })
-        return scrubScene({ animation: tl, trigger: belief, start: narrow ? 'top 85%' : 'top 45%', end: 'bottom bottom' })
+        return scrubScene({ animation: tl, trigger: belief, start: 'top 85%', end: 'bottom bottom' })
       })
       return () => offs.forEach((off) => off())
     },
@@ -78,7 +72,7 @@ export default function Philosophy({ ready }) {
               </p>
               {clauses.map(({ side, src, alt }) => (
                 <div key={src} className={`belief__object belief__object--${side}`}>
-                  <img src={src} alt={alt} loading={mobile ? 'eager' : 'lazy'} decoding={mobile ? 'sync' : 'async'} />
+                  <img src={src} alt={alt} decoding="sync" />
                 </div>
               ))}
             </div>

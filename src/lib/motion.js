@@ -6,6 +6,10 @@ import { useGSAP } from '@gsap/react'
 
 gsap.registerPlugin(useGSAP, ScrollTrigger, SplitText, CustomEase)
 
+/* ScrollTrigger her ölçümden sonra tarayıcı ayarını ilk gördüğü değere ("auto")
+   geri çeviriyordu; yenilemede eski konuma dönülmesinin nedeni buydu */
+ScrollTrigger.clearScrollMemory('manual')
+
 /* Hareket felsefesi: "Unfurl, never bounce."
    Eğrelti yaprağı gibi: yavaş başlar, kararlı ilerler, sakin biter. */
 CustomEase.create('fern', '0.65,0.05,0.2,1')
@@ -22,6 +26,3 @@ export const prefersReducedMotion = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 export { gsap, ScrollTrigger, SplitText, useGSAP }
-
-/** Mobil düzen (CSS'teki tablet eşiğinin altı) */
-export const isMobile = () => window.matchMedia('(width < 768px)').matches

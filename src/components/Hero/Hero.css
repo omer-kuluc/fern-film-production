@@ -5,6 +5,7 @@
 .hero {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* taşan logo sütunu genişletmesin */
   grid-template-rows: minmax(0, 1fr) auto;
   min-height: 100svh;
   padding-top: var(--nav-h);
@@ -14,6 +15,7 @@
 /* ---- Sahne: logo -------------------------------------------------------- */
 .hero__stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   min-height: 0;
 }
@@ -21,8 +23,11 @@
 /* Mobilde logo kadrajdan taşar: yazı ekranı doldursun, kenarlar kırpılsın */
 .hero__art {
   position: relative;
+  --w: min(185vw, 165svh);
   flex: none;
-  width: 185%;
+  width: var(--w);
+  /* görselin boş üst ve alt payı yer kaplamasın: cümle yatay ekranda da ilk karede kalır */
+  margin-block: calc(var(--w) * -0.13);
   aspect-ratio: 1672 / 941;
   /* "lighten" bu zemine karşı çalışsın (üst katman transform alınca arka plan kaybolur) */
   isolation: isolate;
@@ -42,12 +47,12 @@
   -webkit-user-drag: none;
 }
 
-/* Tanım satırı: logonun alt çizgisinin hemen altında, görselle birlikte ölçeklenir */
+/* Tanım satırı: logonun alt yazısının hemen altında, görselle birlikte ölçeklenir */
 .hero__tag {
   position: absolute;
-  top: 79.5%;
-  left: 50%;
-  translate: -50% 0;
+  top: 72.5%;
+  inset-inline: 0;
+  text-align: center;
   white-space: nowrap;
 }
 
@@ -55,8 +60,9 @@
 .hero__line {
   position: relative;
   padding: 0 var(--margin) var(--sp-4);
-  font-size: var(--fs-h3);
-  line-height: 1.15;
+  /* cümle ekranı enine doldurur */
+  font-size: min(8.4vw, 5svh);
+  line-height: 1.12;
   letter-spacing: -0.01em;
 }
 
@@ -64,25 +70,32 @@
   display: block;
 }
 
+.hero__half--l {
+  max-width: 11em;
+}
+
 .hero__half--r {
   /* çapraz: grid'in ikinci sütunundan başlar */
   margin-left: calc((100% - var(--gutter) * 3) / 4 + var(--gutter));
-  font-size: 1.3em;
+  font-size: 1.14em;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 /* ---- Tablet ----------------------------------------------------------- */
 @media (width >= 768px) {
   .hero__art {
-    width: 135%;
+    --w: min(135vw, 163svh);
   }
 
-  .hero__half--l {
-    max-width: 20ch;
+  .hero__line {
+    font-size: min(7.4vw, 7.2svh);
   }
 
+  /* çapraz: dördüncü sütundan sağ kenara */
   .hero__half--r {
-    margin-left: 0;
+    margin-left: calc((100% - var(--gutter) * 7) / 8 * 3 + var(--gutter) * 3);
+    font-size: 1.2em;
   }
 }
 
@@ -94,6 +107,7 @@
   }
 
   .hero__art {
+    margin-block: 0;
     width: min(86vw, calc((100svh - 6rem) * 1672 / 941));
   }
 
@@ -116,6 +130,8 @@
 
   .hero__half--r {
     width: min-content;
+    margin-left: 0;
+    white-space: normal;
     font-size: 1.6em;
     line-height: 1;
     text-align: right;

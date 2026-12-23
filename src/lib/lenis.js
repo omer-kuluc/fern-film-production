@@ -58,6 +58,12 @@ export function jumpTo(target) {
   lenis?.scrollTo(y, { immediate: true, force: true })
 }
 
+/** Sayfanın başına anında dön (intro açılırken) — kilitliyken de çalışır */
+export function resetScroll() {
+  window.scrollTo(0, 0)
+  lenis?.scrollTo(0, { immediate: true, force: true })
+}
+
 export function lockScroll(locked) {
   if (lenis) {
     if (locked) lenis.stop()
