@@ -26,10 +26,10 @@ export default function Manifesto({ ready }) {
       <div className="grid">
         <h2 className="manifesto__statement t-h1">
           <span className="manifesto__a" data-reveal>
-            Made by those who stayed up too late{' '}
+            Built in the small hours by people{' '}
           </span>
           <em className="manifesto__b" data-reveal>
-            thinking about the right answer.
+            who could not let a question rest.
           </em>
         </h2>
 
@@ -37,8 +37,8 @@ export default function Manifesto({ ready }) {
 
         <p className="manifesto__lead t-h3" data-reveal>
           Somewhere between a pressed fern in an old notebook and the hum of a rendering machine,
-          there is a film waiting to be remembered. We use new tools to find old feelings — and we
-          stay up until the frame feels true.
+          there is a film waiting to be remembered. We pick up new tools to go looking for old feelings,
+          and we stay with a frame until it feels true.
         </p>
       </div>
     </section>

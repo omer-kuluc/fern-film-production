@@ -84,8 +84,8 @@ export default function Contact({ ready }) {
         paused: true,
       })
 
-      // 1 — makara: Philosophy'nin son cümlesinin ("…feel timeless.") ucunda doğar,
-      // oradan yuvarlanıp büyüyerek sahnenin ortasına oturur
+      // 1 — makara: Philosophy'nin son cümlesi ("…feel timeless.") oluşunca yanında belirir,
+      // sahne yapışık kaldıkça orada durur; sonra aşağı yuvarlanıp büyüyerek ortaya oturur
       const middle = () => reel.offsetTop + reel.offsetHeight / 2
       const small = wide ? 0.24 : 0.5
       const birth = () => {
@@ -111,10 +111,34 @@ export default function Contact({ ready }) {
         .timeline({ paused: true, defaults: { ease: 'none', force3D: true } })
         .fromTo(reel, { y: () => birth().y }, { y: 0, duration: 1 }, 0)
         .fromTo(reel, { x: () => birth().x }, { x: 0, duration: 1, ease: 'sine.inOut' }, 0)
-        .fromTo(reel, { scale: 0 }, { scale: small, duration: 0.12, ease: 'power2.out' }, 0)
-        .to(reel, { scale: 1, duration: 0.88, ease: 'power1.in' }, 0.12)
+        .fromTo(reel, { scale: small }, { scale: 1, duration: 1, ease: 'power1.in' }, 0)
         .fromTo(reel, { rotation: 420 }, { rotation: 0, duration: 1, ease: 'sine.out' }, 0)
       const offRoll = scrubScene({ animation: roll, trigger: stage, start: 'top 96%', end: 'top top' })
+
+      // Bekleme: son cümle ekranda sabitken makara da yanında sabit durur.
+      // Philosophy sahnesi bitişinden 30svh önce son cümleye oturur (Philosophy.css)
+      const track = document.querySelector('.beliefs')
+      const freelEl = q('.freel')[0]
+      let offHold = () => {}
+      if (track) {
+        const hold = () => window.innerHeight * 0.3
+        const formed = () => track.getBoundingClientRect().top + window.scrollY + track.offsetHeight - window.innerHeight - hold()
+        offHold = scrubScene({
+          animation: gsap.fromTo(
+            reel,
+            { yPercent: () => (-hold() / reel.offsetHeight) * 100 },
+            { yPercent: 0, ease: 'none', paused: true },
+          ),
+          start: formed,
+          end: () => formed() + hold(),
+        })
+        const appear = gsap.fromTo(freelEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7, ease: 'fernOut', paused: true })
+        ScrollTrigger.create({
+          start: () => formed() - window.innerHeight * 0.05,
+          end: 'max',
+          onToggle: (self) => (self.isActive ? appear.play() : appear.reverse()),
+        })
+      }
 
       // 4 — metin: eşik geçilince kendi temposunda yazılır, geri gidince silinir
       const split = SplitText.create(q('.contact__line')[0], { type: 'words', mask: 'words' })
@@ -219,6 +243,7 @@ export default function Contact({ ready }) {
 
       return () => {
         offRoll()
+        offHold()
         offScene()
       }
     },

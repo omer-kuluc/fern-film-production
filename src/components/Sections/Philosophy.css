@@ -35,6 +35,60 @@
   mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
 }
 
+/* ---- Vizör kadrajı ---------------------------------------------------------
+   Kalın çerçeve çizgileri (aralıklı), içte ince köşe işaretleri, ortada artı.
+   --bar çizgi kalınlığı · --gap çizgilerdeki aralık · --mark köşe işaretinin boyu */
+.finder {
+  --bar: 3px;
+  --gap: 8px;
+  --mark: 18px;
+  position: absolute;
+  inset: calc(var(--nav-h) + 2px) 4px var(--sp-2);
+  color: color-mix(in srgb, var(--c-text) 62%, transparent);
+  pointer-events: none;
+}
+
+.finder__bars,
+.finder__marks {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.finder__bars {
+  background:
+    linear-gradient(90deg, currentColor 62%, transparent 62% calc(62% + var(--gap)), currentColor calc(62% + var(--gap))) top / 100% var(--bar) no-repeat,
+    linear-gradient(90deg, currentColor 36%, transparent 36% calc(36% + var(--gap)), currentColor calc(36% + var(--gap))) bottom / 100% var(--bar) no-repeat,
+    linear-gradient(currentColor 30%, transparent 30% calc(30% + var(--gap)), currentColor calc(30% + var(--gap))) left / var(--bar) 100% no-repeat,
+    linear-gradient(currentColor 72%, transparent 72% calc(72% + var(--gap)), currentColor calc(72% + var(--gap))) right / var(--bar) 100% no-repeat;
+}
+
+.finder__marks i {
+  position: absolute;
+  width: var(--mark);
+  height: var(--mark);
+  border: 0 solid currentColor;
+}
+
+.finder__marks i:nth-child(1) { top: 14px; left: 14px; border-width: 1.5px 0 0 1.5px; }
+.finder__marks i:nth-child(2) { top: 14px; right: 14px; border-width: 1.5px 1.5px 0 0; }
+.finder__marks i:nth-child(3) { right: 14px; bottom: 14px; border-width: 0 1.5px 1.5px 0; }
+.finder__marks i:nth-child(4) { bottom: 14px; left: 14px; border-width: 0 0 1.5px 1.5px; }
+
+/* Artı: dört kısa çizgi, ortası boş */
+.finder__marks b {
+  position: absolute;
+  top: calc(50% - var(--mark));
+  left: calc(50% - var(--mark));
+  width: calc(var(--mark) * 2);
+  height: calc(var(--mark) * 2);
+  background:
+    linear-gradient(currentColor, currentColor) left center / 36% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) right center / 36% 1.5px no-repeat,
+    linear-gradient(currentColor, currentColor) center top / 1.5px 36% no-repeat,
+    linear-gradient(currentColor, currentColor) center bottom / 1.5px 36% no-repeat;
+}
+
 .beliefs__list {
   position: absolute;
   inset: 0;
@@ -99,6 +153,24 @@
     padding-block: var(--nav-h) var(--sp-3);
   }
 
+  /* Kadraj cümlenin çevresinde, ekranın ortasında */
+  .finder {
+    --bar: 6px;
+    --gap: 12px;
+    --mark: 26px;
+    inset-inline: calc(var(--margin) * 0.4);
+    inset-block: max(var(--nav-h) + 2px, 50% - 19rem) max(var(--sp-2), 50% - 19rem);
+  }
+
+  .finder__marks i:nth-child(1),
+  .finder__marks i:nth-child(2) { top: 22px; }
+  .finder__marks i:nth-child(3),
+  .finder__marks i:nth-child(4) { bottom: 22px; }
+  .finder__marks i:nth-child(1),
+  .finder__marks i:nth-child(4) { left: 22px; }
+  .finder__marks i:nth-child(2),
+  .finder__marks i:nth-child(3) { right: 22px; }
+
   /* Cümle şeridin içinden geçer: iki yarı aynı hizada, şeride yaslı */
   .belief__text {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--film) minmax(0, 1fr);
@@ -134,7 +206,8 @@
     overflow: visible;
   }
 
-  .beliefs__film {
+  .beliefs__film,
+  .finder {
     display: none;
   }
 

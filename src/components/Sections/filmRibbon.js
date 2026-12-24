@@ -41,6 +41,12 @@ precision highp float;
 in vec2 vUv; in vec3 vN; in float vZ;
 uniform vec3 uBg;
 out vec4 o;
+float hash(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){
+  vec2 i=floor(p), f=fract(p);
+  f=f*f*(3.-2.*f);
+  return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x), mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x), f.y);
+}
 float box(vec2 p, vec2 b, float r){
   vec2 q=abs(p)-b+r;
   return length(max(q,0.))+min(max(q.x,q.y),0.)-r;
@@ -64,15 +70,31 @@ void main(){
   float win=1.-smoothstep(-fwidth(wd),fwidth(wd),wd);
 
   // Taban: parlak siyah selüloit
-  vec3 base=vec3(.03,.033,.031)*(.55+.95*d)+s*.5+s2*.1;
+  float id=floor(v);
+  float grain=hash(gl_FragCoord.xy)-.5;
+  // Taban: parlak siyah selüloit; boyuna ince çizikler ışığı kırar
+  float streak=noise(vec2(u*90.,v*.7));
+  vec3 base=vec3(.036,.034,.03)*(.55+.95*d)+s*(.36+.3*streak)+s2*.1;
+  // Deliğin pahı: kesilen kenar ışık tutar
+  base+=(1.-smoothstep(0.,.012,abs(hd-.004)))*vec3(.3,.31,.28)*(.25+.75*d);
+  // Kenar baskısı: delik sırasının dışında kehribar çizgiler, kare başına bir üçgen
+  float edge=step(u,.026)+step(.974,u);
+  float code=step(.52,hash(vec2(floor(v*46.),id)))*step(.18,fv)*step(fv,.62);
+  float tick=step(abs(fv-.84),.05*(1.-abs(u-.5)*2.)+.006);
+  base+=edge*max(code,tick)*vec3(.62,.44,.2)*(.3+.5*d);
   // Kenar: şeridin kesiti ince bir ışık çizgisi tutar
   float rim=1.-smoothstep(0.,.022,min(u,1.-u));
   base+=rim*vec3(.34,.36,.33)*(.35+.65*d);
   // Pencere: yarı saydam gümüş; eğildikçe daha çok ışık tutar
-  vec3 glass=mix(vec3(.56,.59,.55),vec3(.95,.96,.91),d)*(.8+.3*fv);
+  // Pozlanmış görüntü: her karede başka bir yoğunluk haritası (negatif gibi)
+  vec2 q=vec2(u*2.6,fv*2.2)+id*vec2(7.3,3.1);
+  float dens=smoothstep(.25,.85,noise(q)*.65+noise(q*2.7+4.)*.35);
+  dens*=step(.22,hash(vec2(id,9.)));   // bazı kareler boş kalır
+  vec3 glass=mix(vec3(.56,.58,.53),vec3(.95,.95,.9),d)*(.8+.3*fv);
+  glass=mix(glass,glass*vec3(.34,.33,.3),dens*.8);
   if(!front) glass*=.7;
-  glass+=s*.7+s2*.18;
-  float ga=clamp(.52+.3*(1.-N.z)+.14*d+s*.5,0.,.94);
+  glass+=s*(.55+.25*streak)+s2*.18+grain*.05;
+  float ga=clamp(.5+.3*(1.-N.z)+.14*d+s*.5+dens*.32,0.,.95);
 
   vec3 col=mix(base,glass,win);
   float a=mix(.98,ga,win)*(1.-hole);
