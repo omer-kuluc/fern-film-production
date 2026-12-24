@@ -19,6 +19,22 @@ const BOARD = {
   ],
 }
 
+/* Sosyal bağlantı logoları: yazıyla aynı renkte, aynı satır yüksekliğinde */
+const ICONS = {
+  instagram: (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+      <rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5" />
+      <circle cx="12" cy="12" r="4.1" />
+      <circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" />
+    </svg>
+  ),
+  linkedin: (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M5 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4V21H3ZM9.5 9.75h3.8v1.55h.05c.55-1 1.85-1.85 3.8-1.85 4 0 4.85 2.5 4.85 5.75V21h-4v-5.1c0-1.25-.05-2.8-1.75-2.8s-1.95 1.3-1.95 2.7V21h-4.8Z" />
+    </svg>
+  ),
+}
+
 /* Contact — son sahne.
    1) Son maddenin bitiminde film makarası sağdan küçük olarak yuvarlanır,
       scroll ile büyüyerek ortaya oturur
@@ -68,13 +84,35 @@ export default function Contact({ ready }) {
         paused: true,
       })
 
-      // 1 — makara: maddelerin altındaki boşluktan girer, hiçbir metnin üzerinden geçmez
+      // 1 — makara: Philosophy'nin son cümlesinin ("…feel timeless.") ucunda doğar,
+      // oradan yuvarlanıp büyüyerek sahnenin ortasına oturur
       const middle = () => reel.offsetTop + reel.offsetHeight / 2
+      const small = wide ? 0.24 : 0.5
+      const birth = () => {
+        const mark = document.querySelector('.belief__end')
+        const film = mark?.closest('.beliefs__stage')
+        // Cümle yoksa eski yol: sağ üstten, ekranın dışından
+        if (!film) return { x: window.innerWidth * 0.5 + reel.offsetWidth * 0.2, y: -(middle() + window.innerHeight * 0.1) }
+        const m = mark.getBoundingClientRect()
+        const f = film.getBoundingClientRect()
+        const track = film.parentElement.getBoundingClientRect()
+        const home = section.getBoundingClientRect()
+        const r = (reel.offsetWidth * small) / 2
+        const gap = r * 0.45
+        // Sahne yapışmayı bıraktığında cümlenin ucunun duracağı yer
+        const end = { x: m.right, y: track.bottom - f.height + (m.top - f.top) + m.height / 2 }
+        // Yanında yer varsa noktanın sağına, yoksa hemen altına
+        const beside = end.x + gap + r * 2 <= window.innerWidth - 8
+        const cx = beside ? end.x + gap + r : Math.min(end.x, window.innerWidth - 8) - r
+        const cy = beside ? end.y : end.y + m.height / 2 + gap + r
+        return { x: cx - (home.left + reel.offsetLeft + reel.offsetWidth / 2), y: cy - (home.top + middle()) }
+      }
       const roll = gsap
         .timeline({ paused: true, defaults: { ease: 'none', force3D: true } })
-        .fromTo(reel, { y: () => -(middle() + window.innerHeight * 0.1) }, { y: 0, duration: 1 }, 0)
-        .fromTo(reel, { x: () => window.innerWidth * 0.5 + reel.offsetWidth * 0.2 }, { x: 0, duration: 1, ease: 'sine.out' }, 0)
-        .fromTo(reel, { scale: wide ? 0.24 : 0.5 }, { scale: 1, duration: 1, ease: 'power1.in' }, 0)
+        .fromTo(reel, { y: () => birth().y }, { y: 0, duration: 1 }, 0)
+        .fromTo(reel, { x: () => birth().x }, { x: 0, duration: 1, ease: 'sine.inOut' }, 0)
+        .fromTo(reel, { scale: 0 }, { scale: small, duration: 0.12, ease: 'power2.out' }, 0)
+        .to(reel, { scale: 1, duration: 0.88, ease: 'power1.in' }, 0.12)
         .fromTo(reel, { rotation: 420 }, { rotation: 0, duration: 1, ease: 'sine.out' }, 0)
       const offRoll = scrubScene({ animation: roll, trigger: stage, start: 'top 96%', end: 'top top' })
 
@@ -244,14 +282,21 @@ export default function Contact({ ready }) {
 
           <div className="contact__side">
             <p className="contact__ask t-mono">Write to us</p>
-            <RollLink className="contact__mail" href={`mailto:${CONTACT.email}`}>
+            <RollLink className="contact__mail" href={`mailto:${CONTACT.mailto}`}>
               {CONTACT.email}
             </RollLink>
             <ul className="contact__social t-mono">
               {CONTACT.social.map((item) => (
                 <li key={item.label}>
-                  <RollLink mono href={item.href}>
-                    {item.label}
+                  <RollLink
+                    mono
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={item.icon ? 'contact__icon' : ''}
+                    aria-label={item.icon ? item.label : undefined}
+                  >
+                    {item.icon ? ICONS[item.icon] : item.label}
                   </RollLink>
                 </li>
               ))}

@@ -336,18 +336,6 @@
   color: var(--c-detail);
 }
 
-/* Sembol için ayrılmış alan — semboller sonra gelecek */
-.step__symbol {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  height: 20px;
-  border: 1px dashed var(--c-line-strong);
-  color: var(--c-muted);
-  font-size: 0.4375rem;
-  letter-spacing: 0.08em;
-}
-
 @media (hover: hover) and (pointer: fine) {
   .step:hover {
     rotate: 0deg;

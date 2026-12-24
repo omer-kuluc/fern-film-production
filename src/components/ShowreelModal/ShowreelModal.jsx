@@ -4,9 +4,11 @@ import { lockScroll } from '../../lib/lenis'
 import MediaSlot from '../MediaSlot/MediaSlot'
 import './ShowreelModal.css'
 
-/* Bileşen: Showreel Modal (video oynatıcı)
-   Arka planı karartır; video kadrajı ortadaki ince bir şeritten
-   tam kareye açılır (letterbox). Kapanırken aynı timeline tersine oynar.
+/* Bileşen: Film penceresi
+   Arka planı karartır; kadraj ortadaki ince bir şeritten tam kareye açılır
+   (letterbox). Kapanırken aynı timeline tersine oynar.
+   Work'teki filmler (synopsis'i olanlar): iki bölme, bir yanda afiş, bir yanda
+   filmin adı, konusu ve künyesi. Diğerleri: video oynatıcı.
    Esc, arka plana tıklama ya da Close ile kapanır. */
 export default function ShowreelModal({ open, item, onClose }) {
   const root = useRef(null)
@@ -15,6 +17,7 @@ export default function ShowreelModal({ open, item, onClose }) {
   const closeRef = useRef(null)
   const wasOpen = useRef(false)
   const returnFocus = useRef(null)
+  const isInfo = Boolean(item.synopsis)
 
   useGSAP(
     () => {
@@ -36,8 +39,19 @@ export default function ShowreelModal({ open, item, onClose }) {
           { autoAlpha: 1, y: 0, duration: DUR.s, stagger: 0.06, ease: 'fernOut' },
           0.5,
         )
+
+      if (!isInfo) return
+      // Yazı: başlık maskenin altından yükselir, satırlar sırayla gelir
+      tl.current
+        .fromTo(q('.info__title > span'), { yPercent: 110 }, { yPercent: 0, duration: DUR.s, ease: 'fernOut' }, 0.6)
+        .fromTo(
+          q('.info__line'),
+          { autoAlpha: 0, y: 16 },
+          { autoAlpha: 1, y: 0, duration: DUR.s, stagger: 0.08, ease: 'fernOut' },
+          0.55,
+        )
     },
-    { scope: root },
+    { scope: root, dependencies: [isInfo], revertOnUpdate: true },
   )
 
   useEffect(() => {
@@ -96,7 +110,7 @@ export default function ShowreelModal({ open, item, onClose }) {
       className="modal"
       role="dialog"
       aria-modal="true"
-      aria-label={`${item.title} — video player`}
+      aria-label={isInfo ? `${item.title} — about the film` : `${item.title} — video player`}
       data-lenis-prevent=""
       inert=""
     >
@@ -116,6 +130,37 @@ export default function ShowreelModal({ open, item, onClose }) {
       </div>
 
       <div className="modal__stage">
+        {isInfo ? (
+          <div className="modal__frame modal__frame--info">
+            <div className="info__poster">
+              <MediaSlot fill src={item.poster} alt={`${item.title}, film poster`} />
+            </div>
+            <div className="info__text">
+              <p className="info__kind info__line">
+                {item.category}, {item.year}
+              </p>
+              <h2 className="info__title">
+                <span>{item.title}</span>
+              </h2>
+              <p className="info__logline t-lead info__line">{item.logline}</p>
+              <p className="info__synopsis info__line">{item.synopsis}</p>
+              <dl className="info__facts t-mono info__line">
+                <div>
+                  <dt>Runtime</dt>
+                  <dd>{item.duration}</dd>
+                </div>
+                <div>
+                  <dt>Format</dt>
+                  <dd>{item.tech[0]}</dd>
+                </div>
+                <div>
+                  <dt>Made with</dt>
+                  <dd>{item.tech[1]}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        ) : (
         <div className="modal__frame">
           <MediaSlot
             kind="video"
@@ -132,6 +177,7 @@ export default function ShowreelModal({ open, item, onClose }) {
             videoRef={videoRef}
           />
         </div>
+        )}
       </div>
     </div>
   )

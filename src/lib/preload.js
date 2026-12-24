@@ -1,8 +1,13 @@
-import { BELIEFS, HERBARIUM_IMAGES } from '../data/content'
+import { HERBARIUM_IMAGES, PROJECTS } from '../data/content'
 
 /* Sayfadaki fotoğraflar intro geri sayarken iner ve çözülür; kullanıcı o
    bölümlere vardığında hepsi hazırdır. Referanslar bellekte tutulur. */
-const sources = [...Object.values(HERBARIUM_IMAGES).flat(), ...BELIEFS.flat()].map((item) => item.src).filter(Boolean)
+const sources = [
+  ...Object.values(HERBARIUM_IMAGES).flat(),
+  ...PROJECTS.map((project) => ({ src: project.poster })),
+]
+  .map((item) => item.src)
+  .filter(Boolean)
 const kept = []
 let pending = null
 

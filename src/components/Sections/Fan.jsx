@@ -8,9 +8,10 @@ import './Fan.css'
    Dilimler bir merkezin etrafında durmadan, scroll'dan bağımsız döner.
    Dilimler ekranı kaplayan bir kemer çizer; tepeye gelen dilimin filmi
    kemerin içinde yazar (tek satır, sabit punto: ad değişince yerinden oynamaz).
-   Hover → çark yavaşça durur, metin o filme geçer, önizleme oynar.
+   Tepedeki dilim hafifçe parlar. Hover → çark yavaşça durur, salon kararır,
+   merkezden çıkan projektör ışığı o filmin üzerine düşer, metin o filme geçer.
    Sürükleme → çark yörüngesinde elle döner, bırakınca hızıyla akıp yavaşlar.
-   Tıklama → film tam ekran açılır. */
+   Tıklama → filmin bilgi penceresi açılır (afiş + yazı). */
 const COUNT = 12 // dilim sayısı (PROJECTS sırayla tekrar eder)
 const STEP = 360 / COUNT
 const TURN_SECONDS = 90 // bir tam tur
@@ -48,10 +49,7 @@ export default function Fan({ ready, onPlay }) {
   const current = hover ?? front
   const active = WEDGES[current].p
 
-  const open = (p) => {
-    const { title, duration, film, poster } = PROJECTS[p]
-    onPlay({ title, duration, src: film, poster })
-  }
+  const open = (p) => onPlay(PROJECTS[p])
 
   useGSAP(
     () => {
@@ -215,7 +213,7 @@ export default function Fan({ ready, onPlay }) {
   }, [current])
 
   return (
-    <div ref={root} className="fan">
+    <div ref={root} className={`fan ${hover !== null ? 'is-lit' : ''}`}>
       {/* Fare / dokunma için; klavye ortadaki düğmeden ok tuşlarıyla çevirir */}
       <div
         className="fan__stage"
@@ -231,6 +229,7 @@ export default function Fan({ ready, onPlay }) {
             const project = PROJECTS[p]
             return (
               <div key={i} className={`fan__wedge ${i === current ? 'is-active' : ''}`} style={{ '--i': i }}>
+                <span className="fan__beam" />
                 <button
                   type="button"
                   tabIndex={-1}
@@ -246,6 +245,7 @@ export default function Fan({ ready, onPlay }) {
                 >
                   <MediaSlot fill kind="video" index={project.slot} src={project.preview} poster={project.poster} autoPlay={false} />
                 </button>
+                <span className="fan__halo" />
                 <span className="fan__label t-mono">{project.title}</span>
               </div>
             )
@@ -274,14 +274,19 @@ export default function Fan({ ready, onPlay }) {
 
         <button
           type="button"
-          className="fan__watch link t-mono"
-          aria-label={`Watch ${PROJECTS[active].title}, ${PROJECTS[active].duration}. Use the arrow keys to turn the wheel.`}
+          className="fan__watch roll-link"
+          aria-label={`Info about ${PROJECTS[active].title}. Use the arrow keys to turn the wheel.`}
           onFocus={(e) => setHold(e.currentTarget.matches(':focus-visible'))}
           onBlur={() => setHold(false)}
           onKeyDown={onKey}
           onClick={() => open(active)}
         >
-          Watch — {PROJECTS[active].duration}
+          <span className="roll">
+            <span className="roll__a t-mono">Info</span>
+            <span className="roll__b" aria-hidden="true">
+              Info
+            </span>
+          </span>
         </button>
       </div>
     </div>

@@ -1,14 +1,61 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { gsap, useGSAP, DUR, prefersReducedMotion } from '../../lib/motion'
 import { revealLines, revealFade } from '../../lib/reveals'
 import { LOGO } from '../../data/content'
+import HeroClips from './HeroClips'
+import { createWind } from './wind'
 import './Hero.css'
 
 /* Home — açılış
-   Merkezde logo (sabit, hover etkisi yok), altında tek satır tanım.
+   Merkezde logo, altında tek satır tanım. Logonun üzerine gelince dal, R'nin
+   kuyruğu ve harfler rüzgârda salınır (wind.js); köşelerinde kısa filmler oynar.
    Masaüstünde cümle logonun iki yanına bölünür; mobilde altta tek parça okunur. */
 export default function Hero({ ready }) {
   const root = useRef(null)
+  const wind = useRef(null)
+
+  /* Rüzgâr yüzeyi: logo yüklenince kurulur, ilk esintide görselin yerini alır */
+  useEffect(() => {
+    if (!ready || prefersReducedMotion()) return
+    const art = root.current.querySelector('.hero__art')
+    const img = art.querySelector('.hero__logo')
+    const canvas = art.querySelector('.hero__wind')
+    let gust = null
+    let observer = null
+    const setup = () => {
+      wind.current = createWind(canvas, img, (live) => art.classList.toggle('is-windy', live))
+      if (!wind.current) return
+      observer = new ResizeObserver(() => wind.current?.resize())
+      observer.observe(canvas)
+    }
+    if (img.complete && img.naturalWidth) setup()
+    else img.addEventListener('load', setup, { once: true })
+
+    // Fare: üzerinde durdukça eser · dokunmatik: dokununca birkaç saniyelik esinti
+    const hit = art.querySelector('.hero__hit')
+    const enter = (e) => e.pointerType === 'mouse' && wind.current?.blow(true)
+    const leave = (e) => e.pointerType === 'mouse' && wind.current?.blow(false)
+    const tap = (e) => {
+      if (e.pointerType === 'mouse' || !wind.current) return
+      wind.current.blow(true)
+      gust?.kill()
+      gust = gsap.delayedCall(3.6, () => wind.current?.blow(false))
+    }
+    hit.addEventListener('pointerenter', enter)
+    hit.addEventListener('pointerleave', leave)
+    hit.addEventListener('pointerdown', tap)
+
+    return () => {
+      img.removeEventListener('load', setup)
+      hit.removeEventListener('pointerenter', enter)
+      hit.removeEventListener('pointerleave', leave)
+      hit.removeEventListener('pointerdown', tap)
+      gust?.kill()
+      observer?.disconnect()
+      wind.current?.destroy()
+      wind.current = null
+    }
+  }, [ready])
 
   useGSAP(
     () => {
@@ -51,6 +98,9 @@ export default function Hero({ ready }) {
       <div className="hero__stage">
         <div className="hero__art" data-reveal>
           <img className="hero__logo" src={LOGO} alt="Fern — Film Production House" width="1672" height="941" />
+          <canvas className="hero__wind" aria-hidden="true" />
+          <span className="hero__hit" aria-hidden="true" />
+          <HeroClips ready={ready} />
           <p className="hero__tag t-mono t-muted" data-reveal>
             AI-assisted film production house
           </p>

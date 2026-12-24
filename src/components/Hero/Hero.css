@@ -36,7 +36,8 @@
 
 /* Görselin kendi siyahı zeminden koyu: "lighten" ile zemine karışır,
    maske de kenarlarını eritir — dikdörtgen sınırı görünmez. */
-.hero__logo {
+.hero__logo,
+.hero__wind {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -45,6 +46,59 @@
   mask-image: radial-gradient(ellipse 50% 58% at 50% 50%, #000 55%, transparent 100%);
   user-select: none;
   -webkit-user-drag: none;
+}
+
+/* Rüzgâr yüzeyi görselin tam üstünde durur; ilk esintide onun yerini alır */
+.hero__wind {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.hero__art.is-windy .hero__wind { visibility: visible; }
+.hero__art.is-windy .hero__logo { visibility: hidden; }
+
+/* Rüzgârı başlatan alan: yalnızca harfler ve dal */
+.hero__hit {
+  position: absolute;
+  inset: 26% 26% 37% 25%;
+  z-index: 2;
+}
+
+/* ---- Köşe filmleri: yeri ve boyutu görsele oranlıdır, her ekranda aynı kalır
+   --l / --r sol ve sağ köşelerin sol kenarı · --t / --b üst ve alt köşelerin üst kenarı */
+.hero__clips {
+  display: contents;
+}
+
+.hero__clip {
+  --l: 27%;
+  --r: 60%;
+  --t: 4.5%;
+  --b: 80%;
+  position: absolute;
+  z-index: 1;
+  top: var(--t);
+  left: var(--l);
+  width: 13%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  visibility: hidden;
+  clip-path: inset(50% 0% 50% 0%);
+  pointer-events: none;
+}
+
+.hero__clip[data-slot="tr"],
+.hero__clip[data-slot="br"] { left: var(--r); }
+.hero__clip[data-slot="bl"],
+.hero__clip[data-slot="br"] { top: var(--b); }
+
+.hero__clip video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Tanım satırı: logonun alt yazısının hemen altında, görselle birlikte ölçeklenir */
@@ -92,10 +146,36 @@
     font-size: min(7.4vw, 7.2svh);
   }
 
+  .hero__clip {
+    --l: 24%;
+    --r: 63%;
+    --t: 7.5%;
+  }
+
   /* çapraz: dördüncü sütundan sağ kenara */
   .hero__half--r {
     margin-left: calc((100% - var(--gutter) * 7) / 8 * 3 + var(--gutter) * 3);
     font-size: 1.2em;
+  }
+}
+
+/* Yatay tablet: filmler logonun dışına, çapraz köşelere açılır */
+@media (width >= 768px) and (orientation: landscape) {
+  .hero__clip {
+    --l: 13%;
+    --r: 74%;
+    --t: 20%;
+    --b: 58%;
+  }
+}
+
+/* Yatay telefon: aynı düzen, menünün altından başlar */
+@media (orientation: landscape) and (height < 500px) {
+  .hero__clip {
+    --l: 12%;
+    --r: 74%;
+    --t: 23%;
+    --b: 48%;
   }
 }
 
@@ -104,6 +184,16 @@
   .hero {
     grid-template-rows: minmax(0, 1fr);
     padding-top: 0;
+  }
+
+  .hero__clip {
+    --l: 11%;
+    --r: 74%;
+    --t: 5.5%;
+    --b: 63%;
+    width: 15%;
+    /* kısa ekranda logo yukarı dayanır: üstteki filmler menünün altında kalsın */
+    top: max(var(--t), calc(var(--nav-h) + 14px - (100svh - min(86vw * 941 / 1672, 100svh - 6rem)) / 2));
   }
 
   .hero__art {

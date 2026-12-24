@@ -9,6 +9,9 @@
 
 export const LOGO = '/media/fern-logo-v5.webp'
 
+/* Hero: logonun köşelerinde sırayla oynayan kısa, sessiz filmler (kare kadraj) */
+export const HERO_CLIPS = ['/media/hero/fern-1.mp4', '/media/hero/fern-2.mp4', '/media/hero/fern-3.mp4', '/media/hero/fern-4.mp4']
+
 /* "Watch the reel" bağlantısının açtığı sesli film */
 export const SHOWREEL = {
   title: 'Showreel',
@@ -18,58 +21,67 @@ export const SHOWREEL = {
 }
 
 /* ---- Work ---------------------------------------------------------------- */
-/* Yelpazede sırayla döner (Fan.jsx).
-   poster:  dilimde duran film karesi (yatay kadraj, 5:4; konu ortada)
-   preview: dilim öne gelince / hover'da sessizce oynayan kısa önizleme (3–6 sn)
-   film:    tıklayınca tam ekran açılan film (sesli) */
+/* Yelpazede sırayla döner (Fan.jsx); "Info" ile açılan pencerede afiş ve yazı durur.
+   poster:   dilimde ve pencerede duran afiş (kare; konu ortada)
+   preview:  dilim öne gelince / hover'da sessizce oynayan kısa önizleme (isteğe bağlı)
+   logline:  filmin konusu, tek cümle
+   synopsis: içeriği, kısa paragraf */
 export const PROJECTS = [
   {
-    id: 'echoes-of-1998',
+    id: 'the-last-drive-in',
     slot: '01',
-    title: 'Echoes of 1998',
-    year: '2025',
-    category: 'Commercial Work',
-    duration: '01:12',
-    tech: ['35mm · 40mm anamorphic', 'Diffusion pass · 16mm grain'],
-    poster: '',
+    title: 'The Last Drive-In',
+    year: '2026',
+    category: 'Animated Short',
+    duration: '06:40',
+    tech: ['Hand-painted keyframes · 1.85:1', 'Generative in-betweens · hand graded'],
+    logline: 'Two siblings borrow the family convertible and drive straight into the film still running above the last drive-in.',
+    synopsis:
+      'On the night the Starlite closes for good, Mina and Teo take the car without asking. The projector is still warm, the reel has come loose, and the road ahead is suddenly made of celluloid. The last screening of a place, seen from the front seat by the two people too young to remember it.',
+    poster: '/media/posters/the-last-drive-in.webp',
     preview: '',
-    film: '',
   },
   {
-    id: 'the-greenhouse-tapes',
+    id: 'paris-from-afar',
     slot: '02',
-    title: 'The Greenhouse Tapes',
+    title: 'Paris, From Afar',
     year: '2026',
-    category: 'Selected Films',
-    duration: '04:38',
-    tech: ['Super 8 scans · 50mm', 'Frame interpolation · hand graded'],
-    poster: '',
-    preview: '',
-    film: '',
-  },
-  {
-    id: 'fernweh',
-    slot: '03',
-    title: 'Fernweh',
-    year: '2026',
-    category: 'Experimental Films',
+    category: 'Experimental Film',
     duration: '03:20',
-    tech: ['Digital · 2.39:1', 'Generative plates · practical fog'],
-    poster: '',
+    tech: ['Painted plates · 2.39:1', 'Diffusion sky study · 16mm grain'],
+    logline: 'A city watched from the far end of a tunnel, by two people who never walk in.',
+    synopsis:
+      'Every evening the same two figures come to the mouth of the tunnel and sit until the lights come on. The film never leaves that spot. Over one long dusk the sky folds, the tower turns red, and a single beam marks the place they keep not going to.',
+    poster: '/media/posters/paris-from-afar.webp',
     preview: '',
-    film: '',
   },
   {
-    id: 'specimen-twelve',
-    slot: '04',
-    title: 'Specimen No. 12',
-    year: '2026',
-    category: 'Visual Explorations',
-    duration: '00:48',
-    tech: ['Cyanotype prints · macro', 'Image-to-video study'],
-    poster: '',
+    id: 'the-red-door',
+    slot: '03',
+    title: 'The Red Door',
+    year: '2025',
+    category: 'Selected Film',
+    duration: '04:38',
+    tech: ['Digital · 40mm anamorphic', 'Generative plates · practical fog'],
+    logline: 'Two strangers reach a tower with no windows and one lit door.',
+    synopsis:
+      'The fog has swallowed the road, the sea and whatever came before. What is left is a streetlamp, a tower that disappears into its own cloud, and a door glowing as if someone inside were expecting them. A quiet piece of science fiction about the moment before a decision.',
+    poster: '/media/posters/the-red-door.webp',
     preview: '',
-    film: '',
+  },
+  {
+    id: 'a-coupe-in-havana',
+    slot: '04',
+    title: 'A Coupe in Havana',
+    year: '2025',
+    category: 'Visual Exploration',
+    duration: '00:48',
+    tech: ['Etching scans · macro', 'Image-to-video study'],
+    logline: 'An engraving of 1930s Havana that slowly begins to move.',
+    synopsis:
+      'We started from a single etched plate: a black coupe parked beneath the Capitolio. Line by line the hatching loosens, the clouds drift and the chrome catches the light. A study in how far a still image can travel without losing the hand that drew it.',
+    poster: '/media/posters/a-coupe-in-havana.webp',
+    preview: '',
   },
 ]
 
@@ -182,26 +194,12 @@ export const HERBARIUM_IMAGES = {
 }
 
 /* ---- Philosophy: neden yapıyoruz -----------------------------------------
-   Her inanç iki yarım cümle. Yarım cümle aydınlanınca nesnesi kendi tarafında
-   (side) belirir. src: zemini saydam görsel (webp / png). */
-const O = '/media/objects'
+   Her inanç iki yarım cümle: film şeridinin solunda ve sağında durur. */
 export const BELIEFS = [
-  [
-    { text: 'We believe the future', side: 'right', src: `${O}/ai-chip.webp`, alt: 'A processor with a fern glowing in its core' },
-    { text: 'should remember the past.', side: 'left', src: `${O}/old-camera.webp`, alt: 'An early film camera on a wooden tripod' },
-  ],
-  [
-    { text: 'Technology changes.', side: 'right', src: `${O}/devices.webp`, alt: 'A tube monitor, a laptop and a phone' },
-    { text: 'Imagination doesn’t.', side: 'left', src: `${O}/paper-moon.webp`, alt: 'A paper moon, stars and a paper plane on strings' },
-  ],
-  [
-    { text: 'We explore the space between what once was', side: 'left', src: `${O}/pressed-fern.webp`, alt: 'A pressed fern in an old frame' },
-    { text: 'and what could be.', side: 'right', src: `${O}/open-door.webp`, alt: 'A door standing open onto light' },
-  ],
-  [
-    { text: 'We use new tools', side: 'right', src: `${O}/cinema-camera.webp`, alt: 'A modern digital cinema camera' },
-    { text: 'to tell stories that feel timeless.', side: 'left', src: `${O}/hourglass.webp`, alt: 'An hourglass' },
-  ],
+  ['We believe the future', 'should remember the past.'],
+  ['Technology changes.', 'Imagination doesn’t.'],
+  ['We explore the space between what once was', 'and what could be.'],
+  ['We use new tools', 'to tell stories that feel timeless.'],
 ]
 
 /* ---- Contact: akan film kareleri (4:3 yatay görsel; src boşken yer tutucu) --- */
@@ -216,11 +214,14 @@ export const FILM_FRAMES = [
 ]
 
 /* ---- Contact -------------------------------------------------------------- */
+/* email: ekranda yazan adres · mailto: tıklanınca açılan e-postanın gideceği adres
+   icon: yazı yerine logo (Contact.jsx → ICONS) */
 export const CONTACT = {
   email: 'hello@fern.studio',
+  mailto: 'kuluc.omer@gmail.com',
   social: [
-    { label: 'Instagram', href: '#' },
-    { label: 'Vimeo', href: '#' },
-    { label: 'X', href: '#' },
+    { label: 'Instagram', icon: 'instagram', href: 'https://www.instagram.com/omer_kuluc_?dmpr=d2hoaHIzaW1zbjF2' },
+    { label: 'X', href: 'https://x.com/omer_kuluc_' },
+    { label: 'LinkedIn', icon: 'linkedin', href: 'https://www.linkedin.com/in/omerkuluc/' },
   ],
 }

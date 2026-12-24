@@ -2,7 +2,16 @@
    Showreel Modal — mobile-first
    ========================================================================== */
 
+/* Pencerenin zemini her bölümde koyu: yazı renkleri bölüm tonundan bağımsız, açık */
 .modal {
+  --c-text: var(--c-paper);
+  --c-muted: var(--c-moss-light);
+  --c-accent: var(--c-fern-light);
+  --c-em: var(--c-fern-light);
+  --c-detail: #a08f7a;
+  --c-line: rgb(199 194 179 / 0.14);
+  --c-line-strong: rgb(199 194 179 / 0.34);
+  color: var(--c-text);
   position: fixed;
   inset: 0;
   z-index: var(--z-modal);
@@ -89,9 +98,168 @@
   pointer-events: auto;
 }
 
+/* ---- Film bilgisi: afiş + yazı ------------------------------------------
+   Mobilde afiş üstte, yazı altta (pencere kendi içinde kayar);
+   tablet ve üstünde iki bölme yan yana. */
+.modal__frame--info {
+  width: min(100%, 34rem);
+  max-height: calc(100svh - var(--nav-h) * 2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background: var(--c-surface);
+}
+
+.modal__frame--info::-webkit-scrollbar,
+.info__text::-webkit-scrollbar {
+  display: none;
+}
+
+.info__poster {
+  position: relative;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+}
+
+/* Yazı sütunu ortalanır; sığmazsa kendi içinde kayar (hiçbir satır ezilmez) */
+.info__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-3) var(--sp-4);
+}
+
+.info__text > * {
+  flex: none;
+}
+
+.info__text > :first-child { margin-top: auto; }
+.info__text > :last-child { margin-bottom: auto; }
+
+.info__kind {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: clamp(1.125rem, 0.9rem + 0.8vw, 2rem);
+  line-height: 1.15;
+  color: var(--c-em);
+}
+
+.info__title {
+  overflow: hidden;
+  padding-bottom: 0.06em;
+  font-size: min(var(--fs-h2), 7svh);
+  font-weight: 500;
+  line-height: var(--lh-snug);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.info__title > span {
+  display: block;
+}
+
+.info__logline {
+  margin-top: var(--sp-1);
+  text-wrap: pretty;
+}
+
+.info__synopsis {
+  font-size: var(--fs-small);
+  line-height: var(--lh-body);
+  color: var(--c-muted);
+  text-wrap: pretty;
+}
+
+.info__facts {
+  display: grid;
+  gap: var(--sp-1);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--c-line);
+}
+
+.info__facts > div {
+  display: grid;
+  grid-template-columns: 7.5em 1fr;
+  gap: var(--sp-2);
+}
+
+.info__facts dt {
+  color: var(--c-detail);
+}
+
 /* ---- Tablet ve üstü --------------------------------------------------- */
 @media (width >= 768px) {
   .modal__title {
     grid-column: 1 / 6;
+  }
+
+  /* İki bölme; afiş sütunu dikey bir film afişi gibi kırpılır */
+  .modal__frame--info {
+    --h: calc(100svh - var(--nav-h) * 1.5);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    width: min(100%, calc(var(--h) * 4 / 3));
+    aspect-ratio: 4 / 3;
+    min-height: min(var(--h), 35rem); /* dar ekranda yazıya yer kalsın */
+    overflow: hidden;
+  }
+
+  .info__poster {
+    aspect-ratio: auto;
+  }
+
+  /* Alçak ekranlarda yazı ekran yüksekliğiyle birlikte küçülür */
+  .info__title { font-size: min(var(--fs-h2), 6svh); }
+  .info__kind { font-size: min(clamp(1.125rem, 0.9rem + 0.8vw, 2rem), 3.2svh); }
+  .info__logline { margin-top: 0; font-size: min(var(--fs-lead), 3svh); }
+  .info__synopsis { font-size: min(var(--fs-small), 2.2svh); }
+
+  .info__text {
+    gap: min(var(--sp-3), 2svh);
+    padding: min(var(--sp-4), 4svh) var(--sp-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+}
+
+/* ---- Yatay tablet ve masaüstü: afiş tam kare --------------------------- */
+@media (width >= 768px) and (orientation: landscape) {
+  .modal__frame--info {
+    width: min(100%, calc(var(--h) * 2));
+    aspect-ratio: 2 / 1;
+  }
+}
+
+/* ---- Yatay telefon: iki bölme, yazı kendi sütununda kayar --------------- */
+@media (width < 768px) and (orientation: landscape) and (height < 500px) {
+  .modal__stage:has(.modal__frame--info) {
+    padding-bottom: var(--sp-2);
+  }
+
+  .modal__frame--info {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    width: 100%;
+    height: calc(100svh - var(--nav-h) - var(--sp-2));
+    max-height: none;
+    overflow: hidden;
+  }
+
+  .info__poster {
+    aspect-ratio: auto;
+  }
+
+  .info__text {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+}
+
+@media (width >= 1280px) {
+  .info__text {
+    padding: min(var(--sp-6), 4svh) var(--sp-6);
   }
 }

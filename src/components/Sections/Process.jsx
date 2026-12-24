@@ -7,8 +7,7 @@ import { PROCESS } from '../../data/content'
 
 /* Process — bir fikir nasıl filme dönüşür: dört sahne, dört klaket.
    Her adım klaketin üzerine yazılır; ekrana girince çubuk çarpar.
-   "Elle" ve "makineyle" satırları AI-assisted'in ne demek olduğunu somutlar.
-   .step__symbol: sonradan gelecek semboller için ayrılmış alan. */
+   "Elle" ve "makineyle" satırları AI-assisted'in ne demek olduğunu somutlar. */
 export default function Process({ ready }) {
   const root = useRef(null)
 
@@ -71,14 +70,6 @@ export default function Process({ ready }) {
                   fields={[
                     { k: 'Scene', v: step.no },
                     { k: 'Take', v: '1' },
-                    {
-                      k: 'Mark',
-                      v: (
-                        <span className="step__symbol" aria-hidden="true">
-                          Sembol
-                        </span>
-                      ),
-                    },
                   ]}
                 >
                   <h3 className="step__title slate__hand">{step.title}</h3>
