@@ -265,3 +265,18 @@
 
 /* ---- Masaüstü: numaralar da gelir ------------------------------------- */
 @media (width >= 1280px) {}
+
+/* Bağlantılar sayfa ızgarasının sütun çizgilerinden başlar:
+   tablette 5–8. sütunlar (birer sütun), masaüstünde 5, 7, 9 ve 11. sütunlar (ikişer sütun) */
+@media (width >= 768px) {
+  .nav__links {
+    grid-column: 5 / -1;
+    justify-self: stretch;
+  }
+
+  .nav__links ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--gutter);
+  }
+}

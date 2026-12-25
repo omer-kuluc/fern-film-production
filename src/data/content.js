@@ -132,29 +132,21 @@ export const PROCESS = [
     no: '01',
     title: 'The Thought',
     text: 'Everything begins with an idea. A thought that has no image yet.',
-    hand: 'Notebooks, long walks, late nights',
-    machine: 'Nothing yet',
   },
   {
     no: '02',
     title: 'The Exploration',
     text: 'Ideas are researched, visual worlds are tried on, possibilities are opened and closed.',
-    hand: 'References, memory, taste',
-    machine: 'Hundreds of drafts, fast',
   },
   {
     no: '03',
     title: 'The Making',
     text: 'Human craft and AI meet. Images, sounds and movement take shape.',
-    hand: 'Direction, performance, the cut',
-    machine: 'Plates, texture, in-betweens',
   },
   {
     no: '04',
     title: 'The Film',
     text: 'Every piece comes together into a story worth telling.',
-    hand: 'The last decision',
-    machine: 'The render',
   },
 ]
 

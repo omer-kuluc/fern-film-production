@@ -26,7 +26,7 @@ export default function Process({ ready }) {
       slates.forEach((slate, i) => {
         const stick = slate.querySelector('.slate__stick')
         const hand = slate.querySelector('.slate__hand')
-        const rest = slate.querySelectorAll('.step__text, .step__split')
+        const rest = slate.querySelectorAll('.step__text')
 
         gsap
           .timeline({
@@ -74,16 +74,6 @@ export default function Process({ ready }) {
                 >
                   <h3 className="step__title slate__hand">{step.title}</h3>
                   <p className="step__text">{step.text}</p>
-                  <dl className="step__split t-mono">
-                    <div>
-                      <dt>By hand</dt>
-                      <dd>{step.hand}</dd>
-                    </div>
-                    <div>
-                      <dt>By machine</dt>
-                      <dd>{step.machine}</dd>
-                    </div>
-                  </dl>
                 </Slate>
               </div>
             </li>

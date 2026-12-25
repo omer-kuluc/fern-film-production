@@ -65,23 +65,29 @@
   z-index: 2;
 }
 
-/* ---- Köşe filmleri: yeri ve boyutu görsele oranlıdır, her ekranda aynı kalır
-   --l / --r sol ve sağ köşelerin sol kenarı · --t / --b üst ve alt köşelerin üst kenarı */
+/* ---- Köşe filmleri: sayfa ızgarasının sütunlarına oturur ---------------------
+   --cl / --cr sol ve sağ filmin başladığı sütun · --span kaç sütun kapladığı
+   --t / --b üst ve alt filmlerin üst kenarı (görselin yüksekliğine oranla)
+   Görsel ekranın ortasında durur: --off onun sol kenarının ekrandaki yeri. */
 .hero__clips {
   display: contents;
 }
 
 .hero__clip {
-  --l: 25%;
-  --r: 59%;
-  --t: 3%;
+  --cl: 1;
+  --cr: 3;
+  --span: 2;
+  --t: -2.5%;
   --b: 81%;
+  --at: var(--cl);
+  --pitch: calc((100vw - 2 * var(--margin) + var(--gutter)) / var(--cols));
+  --off: calc((100vw - var(--w)) / 2);
   position: absolute;
   z-index: 1;
   top: var(--t);
-  left: var(--l);
+  left: calc(var(--margin) + (var(--at) - 1) * var(--pitch) - var(--off));
   /* mini sinema perdesi */
-  width: 16%;
+  width: calc(var(--span) * var(--pitch) - var(--gutter));
   aspect-ratio: 16 / 9;
   overflow: hidden;
   visibility: hidden;
@@ -90,7 +96,7 @@
 }
 
 .hero__clip[data-slot="tr"],
-.hero__clip[data-slot="br"] { left: var(--r); }
+.hero__clip[data-slot="br"] { --at: var(--cr); }
 .hero__clip[data-slot="bl"],
 .hero__clip[data-slot="br"] { top: var(--b); }
 
@@ -148,8 +154,8 @@
   }
 
   .hero__clip {
-    --l: 22%;
-    --r: 62%;
+    --cl: 2;
+    --cr: 6;
     --t: 5%;
   }
 
@@ -163,21 +169,31 @@
 /* Yatay tablet: filmler logonun dışına, çapraz köşelere açılır */
 @media (width >= 768px) and (orientation: landscape) {
   .hero__clip {
-    --l: 12%;
-    --r: 77%;
+    --cl: 1;
+    --cr: 8;
+    --span: 1;
     --t: 18.5%;
     --b: 66%;
-    width: 11%;
   }
 }
 
 /* Yatay telefon: aynı düzen, menünün altından başlar */
 @media (orientation: landscape) and (height < 500px) {
   .hero__clip {
-    --l: 5%;
-    --r: 79%;
+    --cl: 1;
+    --cr: 4;
+    --span: 1;
     --t: 23%;
     --b: 48%;
+  }
+}
+
+@media (width >= 768px) and (orientation: landscape) and (height < 500px) {
+  .hero__clip {
+    --cr: 7;
+    --span: 2;
+    --t: 16%;
+    --b: 47%;
   }
 }
 
@@ -189,18 +205,18 @@
   }
 
   .hero__clip {
-    --l: 3.5%;
-    --r: 79.5%;
+    --cl: 1;
+    --cr: 11;
+    --span: 2;
     --t: 5.5%;
     --b: 63%;
-    width: 17%;
     /* kısa ekranda logo yukarı dayanır: üstteki filmler menünün altında kalsın */
     top: max(var(--t), calc(var(--nav-h) + 14px - (100svh - min(86vw * 941 / 1672, 100svh - 6rem)) / 2));
   }
 
   .hero__art {
     margin-block: 0;
-    width: min(86vw, calc((100svh - 6rem) * 1672 / 941));
+    --w: min(86vw, calc((100svh - 6rem) * 1672 / 941));
   }
 
   /* Harflerin dikey ortası görselin %47'sinde */

@@ -13,7 +13,6 @@ const PER = 4 // iki durak arasındaki kare sayısı
 const LEAD = 6 // baştaki ve sondaki boş kareler
 const LAST = (JOURNEY.length - 1) * PER
 
-const pad = (n) => String(n).padStart(2, '0')
 
 export default function Journey({ ready }) {
   const root = useRef(null)
@@ -95,9 +94,6 @@ export default function Journey({ ready }) {
         <ol className="reel__list grid">
           {JOURNEY.map((item, i) => (
             <li key={item.year} className={`reel__entry ${i === active ? 'is-active' : ''}`}>
-              <span className="reel__count t-mono">
-                {pad(i + 1)} <span className="t-muted">/ {pad(JOURNEY.length)}</span>
-              </span>
               <span className="reel__year-mask">
                 <span className="reel__year t-display">{item.year}</span>
               </span>

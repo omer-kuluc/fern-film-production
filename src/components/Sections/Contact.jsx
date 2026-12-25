@@ -84,52 +84,31 @@ export default function Contact({ ready }) {
         paused: true,
       })
 
-      // 1 — makara: Philosophy'nin son cümlesi ("…feel timeless.") oluşunca yanında belirir,
-      // sahne yapışık kaldıkça orada durur; sonra aşağı yuvarlanıp büyüyerek ortaya oturur
+      // 1 — makara: Philosophy'nin son cümlesi tamamlanınca kadrajın merkezinde belirir,
+      // sahne yapışık kaldıkça orada durur; sonra aşağı süzülüp büyüyerek yerine oturur
       const middle = () => reel.offsetTop + reel.offsetHeight / 2
       const small = wide ? 0.24 : 0.5
       const birth = () => {
-        const mark = document.querySelector('.belief__end')
-        const film = mark?.closest('.beliefs__stage')
-        // Cümle yoksa eski yol: sağ üstten, ekranın dışından
+        const cross = document.querySelector('.finder__marks b')
+        const film = cross?.closest('.beliefs__stage')
+        // Kadraj yoksa eski yol: sağ üstten, ekranın dışından
         if (!film) return { x: window.innerWidth * 0.5 + reel.offsetWidth * 0.2, y: -(middle() + window.innerHeight * 0.1) }
-        const m = mark.getBoundingClientRect()
+        const c = cross.getBoundingClientRect()
         const f = film.getBoundingClientRect()
         const track = film.parentElement.getBoundingClientRect()
         const home = section.getBoundingClientRect()
-        const r = (reel.offsetWidth * small) / 2
-        const gap = r * 0.45
-        // Sahne yapışmayı bıraktığında cümlenin ucunun duracağı yer
+        // Sahne yapışmayı bıraktığında kadrajın merkezinin (artının) duracağı yer
         const lift = track.bottom - f.height - f.top
-        const tilt = parseFloat(getComputedStyle(mark.parentElement).rotate) || 0
-        const fit = (x) => Math.min(Math.max(x, r + 8), window.innerWidth - 8 - r)
-        let cx
-        let cy
-        if (tilt) {
-          // Eğik duran cümlede makara, yazının doğrultusunda cümlenin devamına oturur
-          const a = (tilt * Math.PI) / 180
-          const from = { x: (m.left + m.right) / 2, y: lift + (m.top + m.bottom) / 2 }
-          const reach = gap + r
-          // Geniş ekranda yazının doğrultusunda, cümlenin devamında durur;
-          // dar ekranda oraya sığmaz: son satırın altına, yazıya dik yönde iner
-          const turn = wide ? a : a + Math.PI / 2
-          cx = fit(from.x + Math.cos(turn) * reach)
-          cy = from.y + Math.sin(turn) * reach
-        } else {
-          const end = { x: m.right, y: lift + m.top + m.height / 2 }
-          // Yanında yer varsa noktanın sağına, yoksa hemen altına
-          const beside = end.x + gap + r * 2 <= window.innerWidth - 8
-          cx = beside ? end.x + gap + r : fit((m.left + m.right) / 2)
-          cy = beside ? end.y : end.y + m.height / 2 + gap + r
-        }
+        const cx = (c.left + c.right) / 2
+        const cy = lift + (c.top + c.bottom) / 2
         return { x: cx - (home.left + reel.offsetLeft + reel.offsetWidth / 2), y: cy - (home.top + middle()) }
       }
       const roll = gsap
         .timeline({ paused: true, defaults: { ease: 'none', force3D: true } })
-        .fromTo(reel, { y: () => birth().y }, { y: 0, duration: 1 }, 0)
+        .fromTo(reel, { y: () => birth().y }, { y: 0, duration: 1, ease: 'sine.inOut' }, 0)
         .fromTo(reel, { x: () => birth().x }, { x: 0, duration: 1, ease: 'sine.inOut' }, 0)
         .fromTo(reel, { scale: small }, { scale: 1, duration: 1, ease: 'power1.in' }, 0)
-        .fromTo(reel, { rotation: 420 }, { rotation: 0, duration: 1, ease: 'sine.out' }, 0)
+        .fromTo(reel, { rotation: 70 }, { rotation: 0, duration: 1, ease: 'sine.inOut' }, 0)
       const offRoll = scrubScene({ animation: roll, trigger: stage, start: 'top 96%', end: 'top top' })
 
       // Bekleme: son cümle ekranda sabitken makara da yanında sabit durur.
@@ -149,9 +128,9 @@ export default function Contact({ ready }) {
           start: formed,
           end: () => formed() + hold(),
         })
-        const appear = gsap.fromTo(freelEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7, ease: 'fernOut', paused: true })
+        const appear = gsap.fromTo(freelEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 1, ease: 'fernOut', paused: true })
         ScrollTrigger.create({
-          start: () => formed() - window.innerHeight * 0.05,
+          start: formed,
           // Bitişi yok: sayfanın en altında da makara yerinde kalır
           onEnter: () => appear.play(),
           onLeaveBack: () => appear.reverse(),

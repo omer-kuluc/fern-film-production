@@ -208,9 +208,10 @@
   overflow: hidden;
 }
 
+/* Yıl hardal, alt başlık açık yeşil, metin kâğıt rengi */
 .reel__year {
   display: block;
-  color: var(--c-text);
+  color: var(--c-detail);
   transform: translateY(105%);
   transition: transform var(--d-xs) var(--ease-fern);
 }
@@ -222,12 +223,12 @@
 
 .reel__title {
   margin-top: var(--sp-1);
-  color: var(--c-accent);
+  color: var(--c-fern-light);
 }
 
 .reel__text {
   max-width: 36ch;
-  color: var(--c-muted);
+  color: var(--c-text);
   line-height: 1.5;
 }
 
@@ -303,19 +304,6 @@
   line-height: 1.45;
 }
 
-.step__split {
-  display: grid;
-  margin-top: var(--sp-2);
-  font-size: 0.625rem;
-}
-
-.step__split > div {
-  display: grid;
-  gap: 4px;
-  padding-block: var(--sp-1);
-  border-top: 1px solid var(--c-line);
-}
-
 .process .slate__field {
   padding: 7px 10px;
 }
@@ -330,10 +318,6 @@
 
 .process .slate__field dd {
   font-size: 0.6875rem;
-}
-
-.step__split dt {
-  color: var(--c-detail);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -372,7 +356,6 @@
   .process .slate { --stripe: 20px; }
   .step__title { font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem); }
   .step__text { font-size: var(--fs-body); line-height: 1.5; }
-  .step__split { margin-top: var(--sp-3); font-size: clamp(0.6875rem, 0.56rem + 0.2vw, 0.875rem); }
   .process .slate__field { padding: clamp(10px, 0.8vw, 16px) clamp(12px, 1vw, 20px); }
   .process .slate__main { padding: clamp(16px, 1.4vw, 28px) clamp(12px, 1vw, 20px) var(--sp-4); }
   .process .slate__field dt { font-size: clamp(0.5625rem, 0.45rem + 0.2vw, 0.75rem); }
