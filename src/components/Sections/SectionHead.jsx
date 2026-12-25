@@ -3,7 +3,7 @@
    ───────────────────────────────
    BÜYÜK BAŞLIK
    title dizi verilirse her parça ayrı satırdır ve variant'a göre kaydırılır
-   (head--process, head--herbarium → sections.css).
+   (head--process → sections.css).
    Animasyonu: reveals.js → revealHead(q) */
 export default function SectionHead({ name, kicker, title, intro, variant = '' }) {
   const parts = Array.isArray(title) ? title : null

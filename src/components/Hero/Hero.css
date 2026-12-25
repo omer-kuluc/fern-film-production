@@ -72,16 +72,17 @@
 }
 
 .hero__clip {
-  --l: 27%;
-  --r: 60%;
-  --t: 4.5%;
-  --b: 80%;
+  --l: 25%;
+  --r: 59%;
+  --t: 3%;
+  --b: 81%;
   position: absolute;
   z-index: 1;
   top: var(--t);
   left: var(--l);
-  width: 13%;
-  aspect-ratio: 1;
+  /* mini sinema perdesi */
+  width: 16%;
+  aspect-ratio: 16 / 9;
   overflow: hidden;
   visibility: hidden;
   clip-path: inset(50% 0% 50% 0%);
@@ -147,9 +148,9 @@
   }
 
   .hero__clip {
-    --l: 24%;
-    --r: 63%;
-    --t: 7.5%;
+    --l: 22%;
+    --r: 62%;
+    --t: 5%;
   }
 
   /* çapraz: dördüncü sütundan sağ kenara */
@@ -162,18 +163,19 @@
 /* Yatay tablet: filmler logonun dışına, çapraz köşelere açılır */
 @media (width >= 768px) and (orientation: landscape) {
   .hero__clip {
-    --l: 13%;
-    --r: 74%;
-    --t: 20%;
-    --b: 58%;
+    --l: 12%;
+    --r: 77%;
+    --t: 18.5%;
+    --b: 66%;
+    width: 11%;
   }
 }
 
 /* Yatay telefon: aynı düzen, menünün altından başlar */
 @media (orientation: landscape) and (height < 500px) {
   .hero__clip {
-    --l: 12%;
-    --r: 74%;
+    --l: 5%;
+    --r: 79%;
     --t: 23%;
     --b: 48%;
   }
@@ -187,11 +189,11 @@
   }
 
   .hero__clip {
-    --l: 11%;
-    --r: 74%;
+    --l: 3.5%;
+    --r: 79.5%;
     --t: 5.5%;
     --b: 63%;
-    width: 15%;
+    width: 17%;
     /* kısa ekranda logo yukarı dayanır: üstteki filmler menünün altında kalsın */
     top: max(var(--t), calc(var(--nav-h) + 14px - (100svh - min(86vw * 941 / 1672, 100svh - 6rem)) / 2));
   }

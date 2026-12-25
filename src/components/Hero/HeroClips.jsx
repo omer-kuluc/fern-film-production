@@ -3,18 +3,29 @@ import { gsap, useGSAP, prefersReducedMotion } from '../../lib/motion'
 import { HERO_CLIPS } from '../../data/content'
 
 /* Logonun dört köşesinde oynayan kısa filmler.
-   Açılış: dört film rastgele köşelere 0,75 sn arayla açılır.
-   Sonra sürekli yer değiştirirler: rastgele iki film sırayla kapanır,
-   birbirinin köşesinde aynı açılma animasyonuyla yeniden açılır. Diğer ikisi
-   o sırada oynamaya devam eder: ekranda her an en az iki film vardır.
+   Açılış: dört film rastgele köşelere kısa aralıkla açılır.
+   Sonra hiç durmadan yer değiştirirler. Her turda dört köşe iki çifte ayrılır
+   (yan yana, alt alta ya da çapraz; üst üste aynı eşleşme gelmez): önce bir çift
+   kapanıp birbirinin köşesinde açılır, o açılırken öbür çift kapanır.
+   En uzun süredir açık olan film hep önce kapanır: hiçbir film 3 saniyeden
+   uzun açık kalmaz, ekranda her an en az iki film vardır.
    Köşelerin yeri: Hero.css → .hero__clip[data-slot] */
 const SLOTS = ['tl', 'tr', 'br', 'bl']
 const SHUT = 'inset(50% 0% 50% 0%)'
 const OPEN = 'inset(0% 0% 0% 0%)'
-const STAGGER = 0.75
-const OPENING = 1.1
-const CLOSING = 0.9
-const REST = 2.4 // iki yer değiştirme arasında dördünün birlikte oynadığı süre
+const MATCHES = [
+  [['tl', 'tr'], ['bl', 'br']],
+  [['tl', 'bl'], ['tr', 'br']],
+  [['tl', 'br'], ['tr', 'bl']],
+]
+const FIRST = 0.45 // açılışta filmler arası
+const STAGGER = 0.15 // bir çiftin iki filmi arası
+const OPENING = 0.8
+const CLOSING = 0.6
+const OFFSET = 0.7 // ikinci çift, birincisi açılmaya başlarken kapanır
+const REST = 0.2 // iki tur arasında dördünün birlikte oynadığı süre
+// Bir turun süresi: film içindeki yavaş yakınlaşma turu uzatmasın diye sabit
+const ROUND = OFFSET + STAGGER * 2 + CLOSING + 0.05 + OPENING + REST
 
 export default function HeroClips({ ready }) {
   const root = useRef(null)
@@ -26,6 +37,7 @@ export default function HeroClips({ ready }) {
       const clips = [...root.current.querySelectorAll('.hero__clip')]
       const videos = clips.map((clip) => clip.querySelector('video'))
       const shown = clips.map(() => false)
+      const since = clips.map(() => 0) // her filmin en son açıldığı an
       let inView = true
       let loops = []
 
@@ -33,11 +45,12 @@ export default function HeroClips({ ready }) {
         tl
           .call(() => {
             shown[k] = true
+            since[k] = performance.now()
             gsap.set(clips[k], { autoAlpha: 1 })
             videos[k].play().catch(() => {})
           }, null, at)
           .fromTo(clips[k], { clipPath: SHUT }, { clipPath: OPEN, duration: OPENING, ease: 'fern', immediateRender: false }, at + 0.01)
-          .fromTo(videos[k], { scale: 1.16 }, { scale: 1, duration: 2, ease: 'fernOut', immediateRender: false }, at + 0.01)
+          .fromTo(videos[k], { scale: 1.16 }, { scale: 1, duration: 1.6, ease: 'fernOut', immediateRender: false }, at + 0.01)
 
       const hide = (tl, k, at) =>
         tl.to(clips[k], { clipPath: SHUT, duration: CLOSING, ease: 'fern' }, at).call(() => {
@@ -46,32 +59,41 @@ export default function HeroClips({ ready }) {
           videos[k].pause()
         }, null, at + CLOSING)
 
-      // Rastgele iki film yer değiştirir; aynı çift üst üste seçilmez
-      let last = ''
+      // Bir tur: iki çift art arda yer değiştirir
+      let last = -1
       const swap = () => {
-        let pair
-        do pair = gsap.utils.shuffle([0, 1, 2, 3]).slice(0, 2)
-        while ([...pair].sort().join() === last)
-        last = [...pair].sort().join()
-        const [p, q] = pair
-        const tl = gsap.timeline({ delay: REST, paused: !inView, onComplete: swap })
-        hide(tl, p, 0)
-        hide(tl, q, STAGGER)
-        const free = STAGGER + CLOSING + 0.05
-        tl.call(() => {
-          const slot = clips[p].dataset.slot
-          clips[p].dataset.slot = clips[q].dataset.slot
-          clips[q].dataset.slot = slot
-        }, null, free)
-        show(tl, p, free + 0.05)
-        show(tl, q, free + 0.05 + STAGGER)
-        loops = [tl]
+        let m
+        do m = Math.floor(Math.random() * MATCHES.length)
+        while (m === last)
+        last = m
+        const at = (slot) => clips.findIndex((clip) => clip.dataset.slot === slot)
+        // Çiftin içinde ve çiftler arasında: en uzun süredir açık olan önce
+        const pairs = MATCHES[m]
+          .map(([a, b]) => [at(a), at(b)].sort((x, y) => since[x] - since[y]))
+          .sort((x, y) => since[x[0]] - since[y[0]])
+        const tl = gsap.timeline({ paused: !inView })
+        pairs.forEach(([p, q], n) => {
+          const t = n * OFFSET
+          hide(tl, p, t)
+          hide(tl, q, t + STAGGER)
+          const free = t + STAGGER + CLOSING + 0.03
+          tl.call(() => {
+            const slot = clips[p].dataset.slot
+            clips[p].dataset.slot = clips[q].dataset.slot
+            clips[q].dataset.slot = slot
+          }, null, free)
+          show(tl, p, free + 0.02)
+          show(tl, q, free + 0.02 + STAGGER)
+        })
+        tl.call(swap, null, ROUND)
+        // Önceki turun son yakınlaşması bitene kadar o da yaşar
+        loops = [...loops.slice(-1), tl]
       }
 
       const start = () => {
         gsap.utils.shuffle([...SLOTS]).forEach((slot, k) => (clips[k].dataset.slot = slot))
         const tl = gsap.timeline({ paused: !inView, onComplete: swap })
-        clips.forEach((_, k) => show(tl, k, k * STAGGER))
+        clips.forEach((_, k) => show(tl, k, k * FIRST))
         loops = [tl]
       }
 

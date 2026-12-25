@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Titremeyen scrub — sabitlenen sahnelerin (Journey, Memento, Contact) motoru.
+   Titremeyen scrub — sabitlenen sahnelerin (Journey, Contact) motoru.
 
    Sorun: ScrollTrigger'ın scrub'ı konumu tarayıcıdan okur; tarayıcı bu değeri
    tam piksele yuvarlar. Yavaş kaydırmada sahne adım adım ilerler, bu da

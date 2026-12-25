@@ -7,7 +7,7 @@
   --bg: var(--c-paper);
   --sweep: #a9aa9c;
   --fg: var(--c-ink);
-  --line: rgb(14 17 17 / 0.55);
+  --line: rgb(11 15 13 / 0.55);
   --ring: #f1eddf;
   --perf: 34px;
   --iris: 0px;
@@ -108,7 +108,7 @@
   background:
     linear-gradient(90deg, transparent 23%, var(--line) 23% calc(23% + 1px), transparent calc(23% + 1px)),
     linear-gradient(90deg, transparent 68%, var(--line) 68% calc(68% + 1px), transparent calc(68% + 1px)),
-    radial-gradient(ellipse at center, transparent 45%, rgb(14 17 17 / 0.45) 100%);
+    radial-gradient(ellipse at center, transparent 45%, rgb(11 15 13 / 0.45) 100%);
   opacity: calc(0.25 + 0.5 * var(--age));
   animation: leader-scratch 1.3s steps(4) infinite;
 }

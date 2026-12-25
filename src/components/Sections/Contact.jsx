@@ -100,11 +100,28 @@ export default function Contact({ ready }) {
         const r = (reel.offsetWidth * small) / 2
         const gap = r * 0.45
         // Sahne yapışmayı bıraktığında cümlenin ucunun duracağı yer
-        const end = { x: m.right, y: track.bottom - f.height + (m.top - f.top) + m.height / 2 }
-        // Yanında yer varsa noktanın sağına, yoksa hemen altına
-        const beside = end.x + gap + r * 2 <= window.innerWidth - 8
-        const cx = beside ? end.x + gap + r : Math.min(end.x, window.innerWidth - 8) - r
-        const cy = beside ? end.y : end.y + m.height / 2 + gap + r
+        const lift = track.bottom - f.height - f.top
+        const tilt = parseFloat(getComputedStyle(mark.parentElement).rotate) || 0
+        const fit = (x) => Math.min(Math.max(x, r + 8), window.innerWidth - 8 - r)
+        let cx
+        let cy
+        if (tilt) {
+          // Eğik duran cümlede makara, yazının doğrultusunda cümlenin devamına oturur
+          const a = (tilt * Math.PI) / 180
+          const from = { x: (m.left + m.right) / 2, y: lift + (m.top + m.bottom) / 2 }
+          const reach = gap + r
+          // Geniş ekranda yazının doğrultusunda, cümlenin devamında durur;
+          // dar ekranda oraya sığmaz: son satırın altına, yazıya dik yönde iner
+          const turn = wide ? a : a + Math.PI / 2
+          cx = fit(from.x + Math.cos(turn) * reach)
+          cy = from.y + Math.sin(turn) * reach
+        } else {
+          const end = { x: m.right, y: lift + m.top + m.height / 2 }
+          // Yanında yer varsa noktanın sağına, yoksa hemen altına
+          const beside = end.x + gap + r * 2 <= window.innerWidth - 8
+          cx = beside ? end.x + gap + r : fit((m.left + m.right) / 2)
+          cy = beside ? end.y : end.y + m.height / 2 + gap + r
+        }
         return { x: cx - (home.left + reel.offsetLeft + reel.offsetWidth / 2), y: cy - (home.top + middle()) }
       }
       const roll = gsap
@@ -135,8 +152,9 @@ export default function Contact({ ready }) {
         const appear = gsap.fromTo(freelEl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7, ease: 'fernOut', paused: true })
         ScrollTrigger.create({
           start: () => formed() - window.innerHeight * 0.05,
-          end: 'max',
-          onToggle: (self) => (self.isActive ? appear.play() : appear.reverse()),
+          // Bitişi yok: sayfanın en altında da makara yerinde kalır
+          onEnter: () => appear.play(),
+          onLeaveBack: () => appear.reverse(),
         })
       }
 

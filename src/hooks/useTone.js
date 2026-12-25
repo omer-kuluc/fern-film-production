@@ -8,10 +8,9 @@ const TONES = [
   ['#top', 'ink'],
   ['#manifesto', 'moss'],
   ['#work', 'ink'],
-  ['#journey', 'sage'],
+  ['#journey', 'reel'],
   ['#process', 'ink'],
-  ['#herbarium', 'paper'],
-  ['#philosophy', 'fern'],
+  ['#philosophy', 'reel'],
   ['#contact', 'fern'],
 ]
 

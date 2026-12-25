@@ -7,8 +7,8 @@ import { createWind } from './wind'
 import './Hero.css'
 
 /* Home — açılış
-   Merkezde logo, altında tek satır tanım. Logonun üzerine gelince dal, R'nin
-   kuyruğu ve harfler rüzgârda salınır (wind.js); köşelerinde kısa filmler oynar.
+   Merkezde logo, altında tek satır tanım. Logonun üzerine gelince r harfinin
+   yaprağı rüzgârda hafifçe salınır (wind.js); köşelerinde kısa filmler oynar.
    Masaüstünde cümle logonun iki yanına bölünür; mobilde altta tek parça okunur. */
 export default function Hero({ ready }) {
   const root = useRef(null)

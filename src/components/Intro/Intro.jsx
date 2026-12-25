@@ -103,7 +103,7 @@ export default function Intro({ fontsReady, onDone }) {
     img.src = LOGO
   }, [])
 
-  /* Herbarium ve Philosophy fotoğrafları da perde açılmadan insin */
+  /* Film afişleri de perde açılmadan insin */
   useEffect(() => {
     preloadImages().then(() => setImagesReady(true))
   }, [])

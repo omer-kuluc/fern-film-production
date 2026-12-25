@@ -153,10 +153,6 @@ export default function ShowreelModal({ open, item, onClose }) {
                   <dt>Format</dt>
                   <dd>{item.tech[0]}</dd>
                 </div>
-                <div>
-                  <dt>Made with</dt>
-                  <dd>{item.tech[1]}</dd>
-                </div>
               </dl>
             </div>
           </div>

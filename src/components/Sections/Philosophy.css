@@ -1,8 +1,8 @@
 /* ==========================================================================
    Philosophy — zemini tokens.css'teki "fern" tonundan gelir (mobile-first)
-   Sahne ekrana yapışır; ortada kıvrılarak inen film şeridi, cümlenin iki yarısı
-   şeridin iki yanında. --film: şeridin kapladığı pay.
-   Yükseklik Philosophy.jsx ile ortak: 100svh + 3 × 90svh + 30svh
+   Sahne ekrana yapışır; cümlenin iki yarısı ekranın iki yanında 45° açıyla durur,
+   ortada vizörün merceği. Yükseklik Philosophy.jsx ile ortak:
+   100svh + 3 × 90svh + 30svh
    ========================================================================== */
 
 .philosophy {
@@ -17,22 +17,10 @@
 }
 
 .beliefs__stage {
-  --film: 36%;
   position: sticky;
   top: 0;
   height: 100svh;
   overflow: hidden;
-}
-
-/* Mobil: şerit ortadaki bantta; cümlenin ilk yarısı üstünde, ikincisi altında */
-.beliefs__film {
-  position: absolute;
-  top: calc(50% - var(--film) / 2 + var(--nav-h) * 0.35);
-  left: 0;
-  width: 100%;
-  height: var(--film);
-  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
-  mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
 }
 
 /* ---- Vizör kadrajı ---------------------------------------------------------
@@ -89,11 +77,42 @@
     linear-gradient(currentColor, currentColor) center bottom / 1.5px 36% no-repeat;
 }
 
+/* Mercek: dışta dönen netlik ölçeği, içte ince halka */
+.lens {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(38vw, 44svh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  visibility: hidden;
+}
+
+.lens__scale,
+.lens__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.lens__scale {
+  background:
+    repeating-conic-gradient(currentColor 0 0.5deg, transparent 0.5deg 30deg),
+    repeating-conic-gradient(color-mix(in srgb, currentColor 55%, transparent) 0 0.35deg, transparent 0.35deg 5deg);
+  -webkit-mask-image: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  mask-image: radial-gradient(closest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+}
+
+.lens__ring {
+  inset: 16px;
+  border: 1px solid color-mix(in srgb, currentColor 60%, transparent);
+}
+
 .beliefs__list {
   position: absolute;
   inset: 0;
   display: grid;
-  padding: calc(var(--nav-h) + var(--sp-1)) var(--margin) var(--sp-3);
+  padding: calc(var(--nav-h) + var(--sp-2)) var(--margin) var(--sp-3);
 }
 
 .belief {
@@ -101,57 +120,47 @@
   min-height: 0;
 }
 
+/* İki yarı 45° açıyla, birbirine paralel: mobilde üst-sol ve alt-sağ, geniş ekranda sol ve sağ */
 .belief__text {
-  display: grid;
-  grid-template-rows: minmax(0, 1fr) var(--film) minmax(0, 1fr);
+  position: relative;
   height: 100%;
-  font-size: clamp(1.875rem, 1.1rem + 2.9vw, 5rem);
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  font-family: var(--f-display);
+  font-size: min(1.375rem, 3.4svh);
+  font-weight: 400;
+  font-variation-settings: "SOFT" 60, "WONK" 0;
+  line-height: 1.08;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
 }
 
 .belief__half {
+  position: absolute;
   display: block;
+  width: max-content;
+  max-width: 10.5em;
+  translate: -50% -50%;
+  rotate: -45deg;
   text-wrap: balance;
 }
 
+/* Soldaki yarı sola, sağdaki sağa yatar: biri ötekinin yansıması */
 .belief__half--a {
-  grid-row: 1;
-  align-self: end;
-  padding-bottom: var(--sp-2);
+  top: 22%;
+  left: 36%;
+  rotate: 45deg;
 }
 
 .belief__half--b {
-  grid-row: 3;
-  align-self: start;
-  padding-top: var(--sp-2);
-  text-align: right;
+  top: 76%;
+  left: 54%;
 }
 
-/* ---- Tablet ve üstü, yan çevrilmiş telefon: şerit boydan boya ortada ------ */
+/* ---- Tablet ve üstü, yan çevrilmiş telefon -------------------------------- */
 @media (width >= 768px), (orientation: landscape) and (height < 500px) {
   .beliefs {
     margin-top: 0;
   }
 
-  .beliefs__stage {
-    --film: 28vw;
-  }
-
-  .beliefs__film {
-    top: 0;
-    left: calc(50% - var(--film) / 2);
-    width: var(--film);
-    height: 100%;
-    -webkit-mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
-    mask-image: linear-gradient(transparent, #000 16%, #000 84%, transparent);
-  }
-
-  .beliefs__list {
-    padding-block: var(--nav-h) var(--sp-3);
-  }
 
   /* Kadraj cümlenin çevresinde, ekranın ortasında */
   .finder {
@@ -171,29 +180,19 @@
   .finder__marks i:nth-child(2),
   .finder__marks i:nth-child(3) { right: 22px; }
 
-  /* Cümle şeridin içinden geçer: iki yarı aynı hizada, şeride yaslı */
+  .lens__ring {
+    inset: 22px;
+  }
+
   .belief__text {
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--film) minmax(0, 1fr);
-    align-items: center;
-    font-size: min(clamp(1.5rem, 0.55rem + 2.75vw, 4.25rem), 8.4svh);
+    font-size: min(clamp(1.5rem, 0.9rem + 2.2vw, 3.25rem), 5.6svh);
   }
 
-  .belief__half--a {
-    grid-area: 1 / 1;
-    align-self: center;
-    padding: 0;
-    text-align: right;
-  }
-
-  .belief__half--b {
-    grid-area: 1 / 3;
-    align-self: center;
-    padding: 0;
-    text-align: left;
-  }
+  .belief__half--a { top: 50%; left: 20%; }
+  .belief__half--b { top: 50%; left: 80%; }
 }
 
-/* Hareket azaltma: şerit yok, cümleler alt alta düz durur */
+/* Hareket azaltma: kadraj yok, cümleler alt alta düz durur */
 @media (prefers-reduced-motion: reduce) {
   .beliefs {
     height: auto;
@@ -206,7 +205,6 @@
     overflow: visible;
   }
 
-  .beliefs__film,
   .finder {
     display: none;
   }
@@ -226,8 +224,11 @@
     height: auto;
   }
 
-  .belief__half--a,
-  .belief__half--b {
-    text-align: left;
+  .belief__half {
+    position: static;
+    width: auto;
+    max-width: none;
+    translate: none;
+    rotate: none;
   }
 }

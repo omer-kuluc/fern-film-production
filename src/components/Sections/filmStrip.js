@@ -90,9 +90,9 @@ function grainTile() {
 
 /* Boş kareler: odak dışı, pozlanmış ışık — görsel gelene kadar */
 const EXPOSURES = [
-  { base: ['#2b352f', '#0f1412'], spots: [[0.72, 0.3, 0.34, '#9aa796'], [0.2, 0.9, 0.5, '#2e4d32']] },
-  { base: ['#171d1a', '#0c0f0e'], spots: [[0.28, 0.42, 0.22, '#c7c2b3'], [0.36, 0.5, 0.5, '#4b5d52']] },
-  { base: ['#3c4b41', '#151b18'], spots: [[0.5, 1.05, 0.6, '#8c9487'], [0.85, 0.15, 0.25, '#2e4d32']] },
+  { base: ['#2b352f', '#0f1412'], spots: [[0.72, 0.3, 0.34, '#96b890'], [0.2, 0.9, 0.5, '#275a3c']] },
+  { base: ['#171d1a', '#0c0f0e'], spots: [[0.28, 0.42, 0.22, '#c7c2b3'], [0.36, 0.5, 0.5, '#5c7a52']] },
+  { base: ['#3c4b41', '#151b18'], spots: [[0.5, 1.05, 0.6, '#8c9487'], [0.85, 0.15, 0.25, '#275a3c']] },
 ]
 
 function cover(g, img, x, y, w, h) {
@@ -109,8 +109,8 @@ function drawFrame(i, item, img, last) {
   // Taban
   const base = g.createLinearGradient(0, 0, 0, H)
   base.addColorStop(0, '#1b1c19')
-  base.addColorStop(0.08, '#10110f')
-  base.addColorStop(0.92, '#10110f')
+  base.addColorStop(0.08, '#0b0f0d')
+  base.addColorStop(0.92, '#0b0f0d')
   base.addColorStop(1, '#1b1c19')
   g.fillStyle = base
   g.fillRect(0, 0, W, H)
@@ -124,7 +124,7 @@ function drawFrame(i, item, img, last) {
   if (img) cover(g, img, x, y, w, h)
   else {
     const look = item
-      ? { base: ['#35583a', '#142418'], spots: [[0.5, 0.42, 0.55, '#4f7d55']] }
+      ? { base: ['#275a3c', '#14261b'], spots: [[0.5, 0.42, 0.55, '#3a7a55']] }
       : EXPOSURES[((i % 3) + 3) % 3]
     const b = g.createLinearGradient(x, y, x, y + h)
     b.addColorStop(0, look.base[0])
@@ -144,7 +144,7 @@ function drawFrame(i, item, img, last) {
     g.globalAlpha = 1
     if (item) {
       g.fillStyle = '#ece8da'
-      g.font = '500 190px Outfit, sans-serif'
+      g.font = '400 200px "Fraunces Variable", serif'
       g.textAlign = 'center'
       g.textBaseline = 'middle'
       g.letterSpacing = '-5px'
@@ -166,14 +166,14 @@ function drawFrame(i, item, img, last) {
 
   // Kenar baskısı: film adı, kare numarası, DX barkodu
   g.fillStyle = 'rgb(214 178 112 / 0.78)'
-  g.font = '600 22px Outfit, sans-serif'
+  g.font = '400 26px "Instrument Serif", serif'
   g.textBaseline = 'middle'
   g.textAlign = 'left'
   const n = ((i % 36) + 36) % 36
   if (last) {
     // Son kare (Now): imza yalnızca burada
     g.fillStyle = 'rgb(236 208 146 / 0.95)'
-    g.font = '600 25px Outfit, sans-serif'
+    g.font = '400 29px "Instrument Serif", serif'
     g.fillText('FERN FILM PRODUCTION', 60, 19)
     g.fillText('FERN', 600, 19)
   } else g.fillText('HISTORY', 60, 19)
@@ -199,11 +199,96 @@ function drawFrame(i, item, img, last) {
   return c
 }
 
+/* ---- Yedek çizici (2B) ------------------------------------------------------
+   WebGL yokken: aynı kareler, hafif eğik üç düz şerit hâlinde akar.
+   Ortadaki şerit öndedir ve sıradaki yılı taşır; üst ve alt şerit ters yöne,
+   soluk akar (sarmalın arka sarımları gibi). API çizicininkiyle aynıdır. */
+function createFlatStrip(canvas, { items, per }) {
+  const g = canvas.getContext('2d')
+  if (!g) return null
+  const last = (items.length - 1) * per
+  const blanks = [0, 1, 2, 3, 4, 5].map((k) => drawFrame(k + 11, null))
+  const keys = new Map()
+  let dirty = true
+  let dead = false
+  items.forEach((item, n) => {
+    const i = n * per
+    keys.set(i, drawFrame(i, item, null, i === last))
+    if (!item.src) return
+    const img = new Image()
+    img.onload = () => {
+      if (dead) return
+      keys.set(i, drawFrame(i, item, img, i === last))
+      dirty = true
+    }
+    img.src = item.src
+  })
+  const frame = (i) => keys.get(i) || blanks[((i % 6) + 6) % 6]
+
+  let size = [1, 1]
+  let dpr = 1
+  const resize = () => {
+    const { clientWidth: w, clientHeight: h } = canvas
+    if (!w || !h) return
+    dpr = Math.min(window.devicePixelRatio || 1, 2)
+    canvas.width = Math.round(w * dpr)
+    canvas.height = Math.round(h * dpr)
+    size = [w, h]
+    dirty = true
+  }
+
+  const ROWS = [
+    { y: -1.12, dir: -1, alpha: 0.32, shift: 0.5, lit: false },
+    { y: 1.12, dir: -1, alpha: 0.32, shift: 0.5, lit: false },
+    { y: 0, dir: 1, alpha: 1, shift: 0, lit: true },
+  ]
+  let was = ''
+  const render = (s) => {
+    const sig = s.toFixed(5)
+    if (!dirty && sig === was) return
+    was = sig
+    dirty = false
+    const [w, h] = size
+    const fh = Math.min(h * 0.29, w * 0.3)
+    const fw = (fh * W) / H
+    const reach = Math.ceil(w / fw) + 2
+    g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    g.clearRect(0, 0, w, h)
+    g.translate(w / 2, h / 2)
+    g.rotate(-0.11)
+    ROWS.forEach((row) => {
+      const c = Math.round(s)
+      for (let k = -reach; k <= reach; k++) {
+        const i = c + k
+        const x = (i - s + row.shift) * fw * row.dir
+        // kenarlara doğru erir
+        const fade = Math.max(0, 1 - Math.abs(x) / (w * 0.62))
+        if (!fade) continue
+        const near = row.lit ? Math.max(0, 1 - Math.abs(i - s) / 1.6) : 0
+        g.globalAlpha = row.alpha * fade * (row.lit ? 0.62 + 0.38 * near : 1)
+        // yan şeritler yalnızca boş kare taşır: yıl bir kez, önde görünür
+        g.drawImage(row.lit ? frame(i) : blanks[(((i + 3) % 6) + 6) % 6], x - fw / 2, row.y * fh - fh / 2, fw + 0.5, fh)
+      }
+    })
+    g.globalAlpha = 1
+  }
+
+  resize()
+  return {
+    resize,
+    render,
+    destroy() {
+      dead = true
+    },
+  }
+}
+
 /* ---- Çizici ---------------------------------------------------------------
    items: duraklar · per: iki durak arası kare · lead: uçlardaki boş kareler */
 export function createFilmStrip(canvas, { items, per, lead }) {
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true })
-  if (!gl) return null
+  // Tarayıcı WebGL vermiyorsa (donanım hızlandırma kapalı, sürücü engelli) şerit yine görünür
+  if (!gl) return createFlatStrip(canvas, { items, per })
 
   const shader = (type, src) => {
     const s = gl.createShader(type)

@@ -12,7 +12,6 @@ import Manifesto from './components/Sections/Manifesto'
 import Works from './components/Sections/Works'
 import Journey from './components/Sections/Journey'
 import Process from './components/Sections/Process'
-import Herbarium from './components/Sections/Herbarium'
 import Philosophy from './components/Sections/Philosophy'
 import Contact from './components/Sections/Contact'
 import ShowreelModal from './components/ShowreelModal/ShowreelModal'
@@ -20,7 +19,7 @@ import GridOverlay from './components/GridOverlay/GridOverlay'
 import './components/Sections/sections.css'
 
 /* Sayfa sırası = hikâye sırası:
-   Home (logo + manifesto) → Work → Journey → Process → Herbarium → Philosophy → Contact */
+   Home (logo + manifesto) → Work → Journey → Process → Philosophy → Contact */
 export default function App() {
   const fontsReady = useFontsReady()
   // Site animasyonları intro perdesi açılırken başlar
@@ -67,7 +66,6 @@ export default function App() {
         <Works ready={ready} onPlay={play} />
         <Journey ready={ready} />
         <Process ready={ready} />
-        <Herbarium ready={ready} />
         <Philosophy ready={ready} />
       </main>
       <Contact ready={ready} />

@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 
 const FACES = [
-  '400 1em "Outfit"',
-  '500 1em "Outfit"',
-  '600 1em "Outfit"',
+  '400 1em "Fraunces Variable"',
+  '400 1em "Instrument Serif"',
   'italic 400 1em "Instrument Serif"',
 ]
 

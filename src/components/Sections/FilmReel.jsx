@@ -12,7 +12,7 @@ function Flange({ fill }) {
       <circle cx="200" cy="200" r="196" fill={fill} mask="url(#freel-holes)" />
       {HOLES.map((deg) => {
         const [cx, cy] = at(deg, 118)
-        return <circle key={deg} cx={cx} cy={cy} r="50" fill="none" stroke="#0e1111" strokeOpacity=".45" strokeWidth="2.5" />
+        return <circle key={deg} cx={cx} cy={cy} r="50" fill="none" stroke="#0b0f0d" strokeOpacity=".45" strokeWidth="2.5" />
       })}
     </>
   )
@@ -48,9 +48,9 @@ export default function FilmReel() {
           {/* ön flanş */}
           <Flange fill="#a79f8e" />
           <circle cx="200" cy="200" r="193" fill="none" stroke="#d9d4c6" strokeOpacity=".7" strokeWidth="2" />
-          <circle cx="200" cy="200" r="183" fill="none" stroke="#0e1111" strokeOpacity=".28" strokeWidth="1.5" />
-          <circle cx="200" cy="200" r="64" fill="none" stroke="#0e1111" strokeOpacity=".3" strokeWidth="1.5" />
-          <circle cx="200" cy="200" r="26" fill="none" stroke="#0e1111" strokeOpacity=".4" strokeWidth="1.5" />
+          <circle cx="200" cy="200" r="183" fill="none" stroke="#0b0f0d" strokeOpacity=".28" strokeWidth="1.5" />
+          <circle cx="200" cy="200" r="64" fill="none" stroke="#0b0f0d" strokeOpacity=".3" strokeWidth="1.5" />
+          <circle cx="200" cy="200" r="26" fill="none" stroke="#0b0f0d" strokeOpacity=".4" strokeWidth="1.5" />
         </g>
       </svg>
     </div>

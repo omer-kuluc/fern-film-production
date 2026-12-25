@@ -348,14 +348,6 @@
 }
 
 /* ==========================================================================
-   Herbarium — satırlar: Herbarium.css · kartlar: Memento.css
-   ========================================================================== */
-
-.herbarium {
-  padding-bottom: 0;
-}
-
-/* ==========================================================================
    Tablet — 8 sütun
    ========================================================================== */
 
@@ -368,8 +360,6 @@
 
   .head--process .head__part--2 { grid-column: 3 / -1; }
   .head--process .head__intro { grid-column: 3 / -1; }
-  .head--herbarium .head__part--2 { grid-column: 2 / -1; }
-  .head--herbarium .head__intro { grid-column: 4 / -1; }
 
   /* Tablet: şerit sağda, metin solda */
   .reel { margin-top: 0; }
@@ -406,23 +396,12 @@
 
   /* Process: kararın satırı ve açıklaması aynı sütundan başlar */
   .head--process { row-gap: 0; }
-  .head--process .head__label,
-  .head--herbarium .head__label { margin-bottom: var(--sp-2); }
+  .head--process .head__label { margin-bottom: var(--sp-2); }
   .head--process .head__parts { margin-top: var(--sp-8); row-gap: 0.06em; }
   .head--process .head__part--2,
   .head--process .head__intro { grid-column: 5 / -1; }
   .head--process .head__intro { max-width: 40ch; margin-top: var(--sp-6); }
   .process__steps { margin-top: clamp(var(--sp-12), 9vw, 13rem); }
-
-  /* Herbarium: çapraz başlık, altında ayrı bir nefes olarak açıklama */
-  .head--herbarium { row-gap: 0; }
-  .head--herbarium .head__parts { margin-top: clamp(var(--sp-8), 6vw, 8rem); row-gap: 0.42em; }
-  .head--herbarium .head__part--2 { grid-column: 4 / -1; }
-  .head--herbarium .head__intro {
-    grid-column: 8 / -1;
-    max-width: 36ch;
-    margin-top: clamp(var(--sp-8), 6vw, 8rem);
-  }
 
   .works > .grid { row-gap: clamp(var(--sp-12), 8vw, 11rem); }
   .fan { margin-top: clamp(var(--sp-12), 8vw, 11rem); }

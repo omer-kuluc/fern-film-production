@@ -26,7 +26,18 @@ export default function Journey({ ready }) {
       revealHead(q)
       if (prefersReducedMotion()) return
 
-      const strip = createFilmStrip(q('.reel__film')[0], { items: JOURNEY, per: PER, lead: LEAD })
+      // Tarayıcı WebGL bağlamını geri alırsa (çok sekme, uzun süre açık kalan sayfa)
+      // şerit kaybolmasın: bağlam dönünce yeniden kurulur
+      const canvas = q('.reel__film')[0]
+      const build = () => createFilmStrip(canvas, { items: JOURNEY, per: PER, lead: LEAD })
+      let strip = build()
+      const lost = (e) => e.preventDefault()
+      const restored = () => {
+        strip = build()
+        strip?.resize()
+      }
+      canvas.addEventListener('webglcontextlost', lost)
+      canvas.addEventListener('webglcontextrestored', restored)
       const html = document.documentElement
       let s = 0
       let last = -1
@@ -63,6 +74,8 @@ export default function Journey({ ready }) {
       return () => {
         off()
         gsap.ticker.remove(draw)
+        canvas.removeEventListener('webglcontextlost', lost)
+        canvas.removeEventListener('webglcontextrestored', restored)
         strip?.destroy()
       }
     },

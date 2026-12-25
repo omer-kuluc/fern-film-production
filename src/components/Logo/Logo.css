@@ -1,10 +1,10 @@
 .logo {
   display: block;
   width: 5.25rem;
-  aspect-ratio: 560 / 249;
+  aspect-ratio: 826 / 346;
   background: var(--c-text);
-  -webkit-mask: url("/media/fern-mark.webp") center / contain no-repeat;
-  mask: url("/media/fern-mark.webp") center / contain no-repeat;
+  -webkit-mask: url("/media/fern-mark-v2.webp") center / contain no-repeat;
+  mask: url("/media/fern-mark-v2.webp") center / contain no-repeat;
 }
 
 @media (width >= 768px) {
